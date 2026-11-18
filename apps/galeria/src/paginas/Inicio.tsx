@@ -19,7 +19,7 @@ export function Inicio({ ir }: PropsPagina) {
           <a href="#/sobre" className="text-acento underline decoration-acento-borda underline-offset-2 hover:decoration-acento">
             {CRITERIOS.length} critérios de uso
           </a>
-          . Toda aplicação em React 19 e Tailwind 4 importa daqui em vez de copiar. Abra uma prancha para mexer na peça ao vivo.
+          . As aplicações importam daqui em vez de copiar (React 19 e Tailwind 4). Abra uma prancha para mexer na peça ao vivo.
         </p>
       </header>
 

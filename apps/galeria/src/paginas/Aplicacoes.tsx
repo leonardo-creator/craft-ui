@@ -34,14 +34,14 @@ const STATUS: Record<App["status"], [string, Tom]> = {
   ok: ["No ar", "sucesso"],
   login: ["No ar, com login", "sucesso"],
   protegido: ["Protegido pela Vercel", "alerta"],
-  "404": ["Fora do ar (404)", "erro"],
+  "404": ["Responde 404", "erro"],
 };
 
 function compatibilidade(a: App): [string, Tom] {
   if (a.react !== "19") return [`Subir para React 19 e Tailwind 4`, "alerta"];
   if (a.tailwind === "3") return ["Subir para Tailwind 4", "alerta"];
   if (a.tailwind === "-") return ["Tailwind não está no package.json raiz: conferir", "info"];
-  return ["Pronto para importar", "sucesso"];
+  return ["Stack compatível (React 19 + TW 4)", "sucesso"];
 }
 
 export function Aplicacoes() {
@@ -65,7 +65,7 @@ export function Aplicacoes() {
           [String(ATIVOS.length), "aplicações", "com deploy na Vercel"],
           [ATIVOS.reduce((s, a) => s + a.componentes, 0).toLocaleString("pt-BR"), "componentes .tsx", "somados nos repositórios"],
           [String(freq.size), "padrões com peça", "cobertos pela galeria"],
-          [`${prontos} de ${ATIVOS.length}`, "prontos para importar", "React 19 e Tailwind 4"],
+          [`${prontos} de ${ATIVOS.length}`, "com stack compatível", "React 19 e Tailwind 4"],
         ].map(([v, t, s]) => (
           <div key={t} className="bg-painel p-4">
             <div className="titulo-galeria text-[28px] leading-none font-bold">{v}</div>
@@ -74,6 +74,10 @@ export function Aplicacoes() {
           </div>
         ))}
       </div>
+
+      <p className="mt-4 max-w-3xl border-l-2 border-alerta bg-painel px-3 py-2 text-[13px] text-texto-2">
+        Stack compatível ainda não é “importar e pronto”: hoje o <code className="font-mono text-[12px]">styles.css</code> do pacote também define o corpo da página (fundo, fonte de 13px e foco). Num app Next com shadcn, isso troca a tipografia do app inteiro. A pendência é separar um <code className="font-mono text-[12px]">tokens.css</code> só com as variáveis.
+      </p>
 
       <div className="mt-12 grid gap-8 lg:grid-cols-2">
         <section>

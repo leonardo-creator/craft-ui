@@ -79,6 +79,8 @@ export function FormularioAcesso({
   carregando,
   esqueci,
   rodape,
+  nivelTitulo = 1,
+  focarAoAbrir = true,
 }: {
   titulo?: ReactNode;
   subtitulo?: ReactNode;
@@ -94,11 +96,16 @@ export function FormularioAcesso({
   esqueci?: ReactNode;
   /** "Não tem conta? Criar conta" etc. */
   rodape?: ReactNode;
+  /** 1 numa tela de login própria; 2 ou 3 quando o formulário fica dentro de outra página. */
+  nivelTitulo?: 1 | 2 | 3;
+  /** Põe o cursor no primeiro campo ao abrir (desligue quando o formulário não é o foco da página). */
+  focarAoAbrir?: boolean;
 }) {
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
   const [faltando, setFaltando] = useState<"usuario" | "senha" | null>(null);
   const id = useId();
+  const H = `h${nivelTitulo}` as "h1" | "h2" | "h3";
   function enviar(e: FormEvent) {
     e.preventDefault();
     if (!usuario.trim()) return setFaltando("usuario");
@@ -110,7 +117,7 @@ export function FormularioAcesso({
   return (
     <form onSubmit={enviar} noValidate aria-busy={carregando} className="w-full max-w-sm border border-linha bg-painel p-6 shadow-flutuante">
       {marca && <div className="mb-5">{marca}</div>}
-      <h1 className="text-[18px] font-semibold text-texto">{titulo}</h1>
+      <H className="text-[18px] font-semibold text-texto">{titulo}</H>
       {subtitulo && <p className="mt-1 text-[12.5px] text-texto-2">{subtitulo}</p>}
       {msg && (
         <div role="alert" className="mt-4 flex items-start gap-2 border border-erro/40 bg-erro-suave px-2.5 py-2 text-[12px] text-erro">
@@ -128,7 +135,7 @@ export function FormularioAcesso({
         value={usuario}
         onChange={(e) => setUsuario(e.target.value)}
         aria-invalid={faltando === "usuario"}
-        autoFocus
+        autoFocus={focarAoAbrir}
         className={`${CAMPO} mt-1`}
       />
       <div className="mt-3 flex items-baseline justify-between">

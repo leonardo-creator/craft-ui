@@ -1,27 +1,29 @@
 import { CRITERIOS } from "../criterios";
+import aplicacoes from "../dados/aplicacoes.json";
 import inventario from "../dados/inventario.json";
 import { Cabecalho } from "../Pagina";
 
 const INV = inventario as { f: string; c: string; l: number; r: number; s: string[] }[];
+const APPS = (aplicacoes as { id: string }[]).filter((a) => a.id !== "galeria");
 
 export function Sobre() {
-  const frentes = [...new Set(INV.map((i) => i.f))];
   const cobertos = INV.filter((i) => i.s.length).length;
   const numeros: [string, string, string][] = [
-    [INV.length.toLocaleString("pt-BR"), "componentes mapeados", "nas 7 frentes"],
-    [INV.reduce((s, i) => s + i.l, 0).toLocaleString("pt-BR"), "linhas de interface", "em arquivos .tsx hoje"],
-    [`${Math.round((cobertos / INV.length) * 100)}%`, "já têm peça-base", `${cobertos} de ${INV.length}`],
+    [String(APPS.length + 7), "aplicações", `7 frentes REA e ${APPS.length} apps web`],
+    [INV.length.toLocaleString("pt-BR"), "componentes nas frentes REA", "o primeiro inventário"],
+    [`${Math.round((cobertos / INV.length) * 100)}%`, "deles já têm peça-base", `${cobertos} de ${INV.length}`],
     [`${CRITERIOS.length}`, "critérios de UX", "cada um com teste"],
   ];
   return (
     <article className="mx-auto max-w-[1240px] px-4 pt-6 sm:px-8 sm:pt-10">
       <Cabecalho
         grupo="Visão geral"
-        titulo="Por que esta biblioteca existe"
+        titulo="Sobre a biblioteca"
         resumo={
           <>
-            Os sete programas REA cresceram copiando as mesmas peças de tela uns dos outros. Aqui fica uma versão única e melhorada de cada uma, e as frentes migram depois,
-            uma por vez, trocando as cópias locais por imports do <code className="font-mono text-[14px]">@craft/ui</code>.
+            O <code className="font-mono text-[14px]">@craft/ui</code> é o conjunto único de peças de interface de todas as aplicações: os programas de engenharia (vista 3D,
+            prancheta, ribbon) e os apps web (acesso, painéis, listas, envio de arquivo). Cada peça existe uma vez, melhorada e testada, e as aplicações passam a importar em
+            vez de copiar.
           </>
         }
       />
@@ -36,7 +38,15 @@ export function Sobre() {
         ))}
       </div>
 
-      <h2 className="titulo-galeria mt-12 text-[22px] font-bold">O que dava errado</h2>
+      <h2 className="titulo-galeria mt-12 text-[22px] font-bold">De onde veio: as frentes REA</h2>
+      <p className="mt-2 max-w-3xl text-[14px] text-texto-2">
+        A biblioteca nasceu nos sete programas de engenharia REA, que cresceram copiando as mesmas telas uns dos outros. O mesmo problema aparece nos apps web, cada um com o seu
+        login, o seu filtro e o seu envio de arquivo (veja{" "}
+        <a href="#/aplicacoes" className="text-acento underline underline-offset-2">
+          Aplicações
+        </a>
+        ).
+      </p>
       <div className="mt-4 grid gap-4 md:grid-cols-3">
         {[
           ["Cópias divergentes", "Ribbon.tsx existe em 6 frentes (252 a 1.815 linhas), Docks.tsx em 5, Visao3D.tsx em 5, ícones em 6. Melhorar um não melhora os outros."],
@@ -66,9 +76,11 @@ export function Sobre() {
         </table>
       </div>
 
-      <h2 className="titulo-galeria mt-12 text-[22px] font-bold">Como uma frente vai usar</h2>
+      <h2 className="titulo-galeria mt-12 text-[22px] font-bold">Como uma aplicação usa</h2>
       <p className="mt-2 max-w-3xl text-[14px] text-texto-2">
-        O repositório é público: basta clonar e fixar por tag. Frentes: {frentes.join(", ")}. A 08 precisa subir para React 19 e Tailwind 4 antes.
+        O repositório é público: basta adicionar e fixar por tag. Requer React 19 e Tailwind 4. Atenção: hoje o <code className="font-mono text-[13px]">styles.css</code> também
+        define o corpo da página (fundo, fonte de 13px e foco). Num app com tipografia própria, isso muda o app inteiro até sair o{" "}
+        <code className="font-mono text-[13px]">tokens.css</code> só com variáveis.
       </p>
       <pre className="mt-4 overflow-auto rounded-lg border border-linha bg-painel p-4 font-mono text-[12.5px] leading-relaxed">{`git submodule add https://github.com/leonardo-creator/craft-ui vendor/craft-ui
 npm i ./vendor/craft-ui/packages/ui
@@ -77,7 +89,7 @@ npm i ./vendor/craft-ui/packages/ui
 @import "tailwindcss";
 @import "@craft/ui/styles.css";
 
-import { ProvedorComandos, BarraFerramentas, useBarraFerramentas, Dialogo, InputEngenharia } from "@craft/ui";
+import { FormularioAcesso, BarraFiltros, Indicador, TabelaDados, Dialogo } from "@craft/ui";
 import { Viewport3D } from "@craft/ui/viewport";   // só quem usa 3D`}</pre>
     </article>
   );

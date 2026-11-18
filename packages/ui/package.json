@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Componentes compartilhados das frentes Craft (Eberick, QiBuilder, Project, WaterGEMS, SAP2000, SewerGEMS, CYPE 3D).",
+  "description": "Componentes de interface compartilhados por todas as aplicações (frentes REA de engenharia e apps web).",
   "exports": {
     ".": "./src/index.ts",
     "./viewport": "./src/viewport/index.ts",

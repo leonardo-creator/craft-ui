@@ -83,7 +83,7 @@ com teste (vitest) e uma página/seção na galeria, e só então use. Já se sa
 |---|---|---|
 | Quadro Kanban (colunas, cartões arrastáveis) | 04 Kanban | `QuadroKanban` |
 | Lista editável de linhas (tabela pequena com + / − / reordenar) | combinações, padrões, curvas por pontos | `ListaEditavel` (sobre `TabelaDados`) |
-| Assistente em passos (wizard) | criação de projeto, lançamento automático | `Assistente` |
+| Assistente em passos (wizard) | criação de projeto, lançamento automático | `Assistente` ✅ feito (18/11/2026, `packages/ui/src/web/Fluxos.tsx`) |
 | Seletor de cor / hachura / tipo de linha | camadas, simbologia | `SeletorEstilo` |
 | Camadas extras no `Viewport3D` (tubos, lajes, nós de rede) | 01, 03, 05, 07 | prop `camadas` no Viewport3D |
 | Seleção por janela (retângulo) 2D/3D | editores | em `Prancheta2D`/`Viewport3D` |

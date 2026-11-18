@@ -61,6 +61,8 @@ export function AcessoPag() {
             marca={<span className="titulo-galeria text-[17px] font-bold text-acento">SaneaControl</span>}
             carregando={carregando}
             erro={erro}
+            nivelTitulo={2}
+            focarAoAbrir={false}
             esqueci={<a href="#/acesso" className="text-acento underline underline-offset-2">Esqueci minha senha</a>}
             rodape={
               <>
