@@ -21,7 +21,7 @@ export function Campo({
 }) {
   const id = useId();
   return (
-    <div className="grid grid-cols-[minmax(120px,40%)_1fr] items-start gap-x-3 gap-y-0.5 py-1">
+    <div className="grid grid-cols-[minmax(120px,40%)_minmax(0,1fr)] items-start gap-x-3 gap-y-0.5 py-1">
       <label htmlFor={id} className="pt-1 text-[12px] text-texto-2">
         {rotulo}
         {norma && <span className="ml-1 font-mono text-[10px] text-texto-3">{norma}</span>}
