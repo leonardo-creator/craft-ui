@@ -67,7 +67,7 @@ export function AppCompleto({ tema }: { tema: "claro" | "escuro" }) {
 
   return (
     <ProvedorComandos comandos={comandos}>
-      <div className="h-[calc(100vh-0px)]">
+      <div className="h-[calc(100dvh-3rem)] md:h-screen">
         <AreaTrabalho
           id="app-exemplo"
           ribbon={<Ribbon id="app-exemplo" guias={GUIAS_DEMO} guiasContextuais={GUIAS_CONTEXTO} contexto={contexto} aDireita={<span className="text-[11px] font-semibold text-texto-2">StructCraft · exemplo</span>} />}

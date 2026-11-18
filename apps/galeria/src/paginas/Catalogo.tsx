@@ -1,3 +1,4 @@
+import { Cabecalho } from "../Pagina";
 import { useMemo, useState } from "react";
 import inventario from "../dados/inventario.json";
 
@@ -30,14 +31,13 @@ export function Catalogo() {
   const matriz = cats.map((c) => ({ c, por: frentes.map((f) => INV.filter((i) => i.c === c && i.f === f).length) }));
 
   return (
-    <article className="mx-auto max-w-[1180px] px-6 py-5">
-      <h1 className="text-[20px] font-semibold">Catálogo das 7 frentes</h1>
-      <p className="mt-1 max-w-3xl text-[13px] text-texto-2">
+    <article className="mx-auto max-w-[1240px] px-4 pt-6 sm:px-8 sm:pt-10">
+      <Cabecalho grupo="Visão geral" titulo="Catálogo das 7 frentes" resumo={<>
         Todos os {INV.length} componentes .tsx das frentes, agrupados por tipo, com a peça do @craft/ui que passa a ser a base de cada um. Telas de domínio (ex.:
         Sapatas, Vento, Sprinklers) continuam na frente, mas montadas com Diálogo + Campo + Propriedades em vez de HTML solto.
-      </p>
+      </>} />
 
-      <div className="mt-4 overflow-auto border border-linha bg-painel">
+      <div className="mt-8 overflow-auto rounded-lg border border-linha bg-painel">
         <table className="w-full text-[12px]">
           <thead className="bg-painel-2">
             <tr>

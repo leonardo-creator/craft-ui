@@ -65,7 +65,7 @@ export function Campos() {
     onChange={(_, r) => setVao(r.valor)} />
 </Campo>`}
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         <Demo className="p-3">
           <GrupoCampos titulo="Geometria">
             <Campo rotulo="Vão" ajuda="Teste: 550cm · 10/2 · 1.234,5 · abc · 50">

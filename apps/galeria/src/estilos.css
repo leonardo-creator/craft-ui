@@ -1,3 +1,55 @@
 @import "tailwindcss";
 @import "@craft/ui/styles.css";
 @source "./";
+
+/*
+ * Moldura da galeria (só deste app — os tokens --cr-* da biblioteca não mudam).
+ * Ideia: cada componente é uma "prancha" de desenho técnico — papel milimetrado
+ * no palco e um carimbo com nome e uso embaixo.
+ */
+@theme {
+  --font-titulo: "Archivo", "Inter", system-ui, sans-serif;
+}
+
+.titulo-galeria {
+  font-family: var(--font-titulo);
+  font-stretch: 112%;
+  letter-spacing: -0.015em;
+}
+
+/* papel milimetrado: linha fina a cada 8px, forte a cada 40px */
+.papel {
+  --pf: color-mix(in srgb, var(--cr-grade-fina) 32%, transparent);
+  --pg: color-mix(in srgb, var(--cr-grade-forte) 30%, transparent);
+  background-color: var(--cr-area);
+  background-image:
+    linear-gradient(var(--pg) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pg) 1px, transparent 1px),
+    linear-gradient(var(--pf) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pf) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  background-position: -1px -1px;
+}
+
+.prancha {
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.prancha:hover,
+.prancha:focus-visible {
+  border-color: var(--cr-acento);
+  box-shadow: 0 0 0 1px var(--cr-acento);
+}
+.prancha:hover .prancha-titulo {
+  color: var(--cr-acento);
+}
+
+.gaveta {
+  transition: transform 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prancha,
+  .gaveta {
+    transition: none;
+  }
+}
