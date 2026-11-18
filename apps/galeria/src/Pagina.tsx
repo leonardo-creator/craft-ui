@@ -2,6 +2,7 @@ import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Icone } from "@craft/ui";
 import { CRITERIOS } from "./criterios";
 import inventario from "./dados/inventario.json";
+import aplicacoes from "./dados/aplicacoes.json";
 import { ROTAS } from "./rotas";
 
 interface ItemInv {
@@ -13,6 +14,7 @@ interface ItemInv {
   s: string[];
 }
 const INV = inventario as ItemInv[];
+const APPS = aplicacoes as { id: string; nome: string; url: string; padroes: string[] }[];
 
 const NOME_FRENTE: Record<string, string> = {
   "01": "Eberick",
@@ -89,11 +91,12 @@ export function Pagina({
   const porFrente = new Map<string, number>();
   substitui.forEach((i) => porFrente.set(i.f, (porFrente.get(i.f) ?? 0) + 1));
   const crit = CRITERIOS.filter((c) => criterios.includes(c.id));
+  const apps = rota ? APPS.filter((a) => a.padroes.includes(rota.id)) : [];
 
   const abas = [
     uso ? { id: "codigo", rotulo: "Código" } : null,
     { id: "criterios", rotulo: `Critérios (${crit.length})` },
-    { id: "uso", rotulo: `Onde é usado (${substitui.length})` },
+    { id: "uso", rotulo: `Onde é usado (${substitui.length + apps.length})` },
   ].filter(Boolean) as { id: string; rotulo: string }[];
   const [aba, setAba] = useState(abas[0].id);
   const base = useId();
@@ -168,10 +171,24 @@ export function Pagina({
           )}
           {aba === "uso" && (
             <div>
+              {apps.length > 0 && (
+                <div className="mb-6">
+                  <p className="text-[13.5px] text-texto-2">Aparece em {apps.length} {apps.length === 1 ? "aplicação web" : "aplicações web"}:</p>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {apps.map((a) => (
+                      <li key={a.id}>
+                        <a href={a.url} target="_blank" rel="noreferrer" className="inline-block rounded-md border border-linha bg-painel px-2.5 py-1.5 text-[13px] hover:border-acento hover:text-acento">
+                          {a.nome}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <p className="text-[13.5px] text-texto-2">
                 {substitui.length
                   ? `No projeto REA, estas peças servem de base para ${substitui.length} componentes que hoje existem copiados nas frentes.`
-                  : "Nenhum projeto registrado usa estas peças como base ainda."}
+                  : "No projeto REA, nenhum componente usa estas peças como base."}
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {[...porFrente].map(([f, n]) => (

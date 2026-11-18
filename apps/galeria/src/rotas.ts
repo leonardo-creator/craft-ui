@@ -28,8 +28,9 @@ function pagina<M>(carregar: () => Promise<M>, nome: keyof M) {
 
 const basicos = () => import("./paginas/Basicos");
 const editores = () => import("./paginas/Editores");
+const web = () => import("./paginas/Web");
 
-export const GRUPOS = ["Visão geral", "Desenho", "Comandos", "Estrutura de tela", "Dados", "Exemplo", "Projetos"] as const;
+export const GRUPOS = ["Visão geral", "Desenho", "Comandos", "Estrutura de tela", "Dados", "Aplicações web", "Exemplo", "Projetos"] as const;
 
 export const ROTAS: Rota[] = [
   { id: "inicio", titulo: "Galeria", grupo: "Visão geral", icone: "grade", descricao: "", Componente: pagina(() => import("./paginas/Inicio"), "Inicio") },
@@ -145,6 +146,86 @@ export const ROTAS: Rota[] = [
     Componente: pagina(() => import("./paginas/Graficos"), "GraficosPag"),
   },
   {
+    id: "acesso",
+    titulo: "Acesso",
+    grupo: "Aplicações web",
+    icone: "cadeado",
+    descricao: "Entrar, mostrar senha, Caps Lock e força da senha nova.",
+    vitrine: true,
+    componentes: ["FormularioAcesso", "CampoSenha"],
+    Componente: pagina(web, "AcessoPag"),
+  },
+  {
+    id: "indicadores",
+    titulo: "Indicadores",
+    grupo: "Aplicações web",
+    icone: "grafico",
+    descricao: "Número do painel com variação, tendência e status.",
+    vitrine: true,
+    componentes: ["Indicador", "Etiqueta"],
+    Componente: pagina(web, "IndicadoresPag"),
+  },
+  {
+    id: "listas",
+    titulo: "Busca, filtros e abas",
+    grupo: "Aplicações web",
+    icone: "filtro",
+    descricao: "Abas com contagem, filtros visíveis e paginação.",
+    vitrine: true,
+    componentes: ["Abas", "BarraFiltros", "Paginacao"],
+    Componente: pagina(web, "ListasPag"),
+  },
+  {
+    id: "arquivos",
+    titulo: "Envio de arquivo",
+    grupo: "Aplicações web",
+    icone: "enviar",
+    descricao: "Arrastar ou escolher, com erro de formato na hora.",
+    vitrine: true,
+    componentes: ["EnvioArquivo"],
+    Componente: pagina(web, "ArquivosPag"),
+  },
+  {
+    id: "retorno",
+    titulo: "Avisos na página",
+    grupo: "Aplicações web",
+    icone: "info",
+    descricao: "Aviso fixo, estado vazio e esqueleto de carregamento.",
+    vitrine: true,
+    componentes: ["Destaque", "EstadoVazio", "Esqueleto"],
+    Componente: pagina(web, "RetornoPag"),
+  },
+  {
+    id: "passos",
+    titulo: "Assistente e acordeão",
+    grupo: "Aplicações web",
+    icone: "ok",
+    descricao: "Tarefa em passos que não deixa avançar incompleta.",
+    vitrine: true,
+    componentes: ["Assistente", "Acordeao"],
+    Componente: pagina(web, "PassosPag"),
+  },
+  {
+    id: "historico",
+    titulo: "Linha do tempo",
+    grupo: "Aplicações web",
+    icone: "relogio",
+    descricao: "Quem fez o quê e quando, agrupado por dia.",
+    vitrine: true,
+    componentes: ["LinhaDoTempo"],
+    Componente: pagina(web, "HistoricoPag"),
+  },
+  {
+    id: "questao",
+    titulo: "Cartão de questão",
+    grupo: "Aplicações web",
+    icone: "ajuda",
+    descricao: "Alternativas pelo teclado e correção em texto.",
+    vitrine: true,
+    componentes: ["CartaoQuestao"],
+    Componente: pagina(web, "QuestaoPag"),
+  },
+  {
     id: "app",
     titulo: "App completo",
     grupo: "Exemplo",
@@ -153,6 +234,7 @@ export const ROTAS: Rota[] = [
     vitrine: true,
     Componente: pagina(() => import("./paginas/AppCompleto"), "AppCompleto"),
   },
+  { id: "aplicacoes", titulo: "Aplicações", grupo: "Projetos", icone: "grade", descricao: "", Componente: pagina(() => import("./paginas/Aplicacoes"), "Aplicacoes") },
   { id: "catalogo", titulo: "Frentes REA", grupo: "Projetos", icone: "tabela", descricao: "", Componente: pagina(() => import("./paginas/Catalogo"), "Catalogo") },
 ];
 

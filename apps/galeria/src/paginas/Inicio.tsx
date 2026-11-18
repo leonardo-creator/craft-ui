@@ -19,7 +19,7 @@ export function Inicio({ ir }: PropsPagina) {
           <a href="#/sobre" className="text-acento underline decoration-acento-borda underline-offset-2 hover:decoration-acento">
             {CRITERIOS.length} critérios de uso
           </a>
-          . Qualquer aplicação nova ou existente importa daqui em vez de copiar. Abra uma prancha para mexer na peça ao vivo.
+          . Toda aplicação em React 19 e Tailwind 4 importa daqui em vez de copiar. Abra uma prancha para mexer na peça ao vivo.
         </p>
       </header>
 
@@ -69,10 +69,14 @@ export function Inicio({ ir }: PropsPagina) {
         })}
       </ul>
 
-      <section className="mt-16 grid gap-4 border-t border-linha pt-8 md:grid-cols-2">
+      <section className="mt-16 grid gap-4 border-t border-linha pt-8 md:grid-cols-3">
         <button onClick={() => ir("sobre")} className="rounded-lg border border-linha bg-painel p-5 text-left hover:border-acento">
           <span className="titulo-galeria block text-[18px] font-bold">Sobre a biblioteca</span>
           <span className="mt-1 block text-[13.5px] text-texto-2">De onde ela veio, como uma aplicação passa a usar e os critérios de UX que toda peça cumpre.</span>
+        </button>
+        <button onClick={() => ir("aplicacoes")} className="rounded-lg border border-linha bg-painel p-5 text-left hover:border-acento">
+          <span className="titulo-galeria block text-[18px] font-bold">Projeto: aplicações web</span>
+          <span className="mt-1 block text-[13.5px] text-texto-2">Os 15 apps com deploy na Vercel, o que cada um usa daqui e o que ainda não tem padrão.</span>
         </button>
         <button onClick={() => ir("catalogo")} className="rounded-lg border border-linha bg-painel p-5 text-left hover:border-acento">
           <span className="titulo-galeria block text-[18px] font-bold">Projeto: frentes REA</span>

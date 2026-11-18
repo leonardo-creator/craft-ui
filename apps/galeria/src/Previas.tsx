@@ -312,6 +312,208 @@ const PREVIAS: Record<string, ReactNode> = {
     </>
   ),
 
+  acesso: (
+    <>
+      <Painel x={90} y={14} w={140} h={172} sombra />
+      <Txt x={104} y={40} s={12} w={700} t="acento">SaneaControl</Txt>
+      <Txt x={104} y={58} s={11} w={600} t="texto">Entrar</Txt>
+      <Txt x={104} y={78} s={7.5}>E-mail</Txt>
+      <rect x={104} y={82} width={112} height={18} fill={c("painel")} stroke={c("linha-forte")} />
+      <Txt x={109} y={94} s={8} t="texto">ana@obra.com.br</Txt>
+      <Txt x={104} y={114} s={7.5}>Senha</Txt>
+      <rect x={104} y={118} width={112} height={18} fill={c("painel")} stroke={c("acento")} />
+      <Txt x={109} y={131} s={10} t="texto">••••••••</Txt>
+      <path d="M200 127s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z" fill="none" stroke={c("texto-3")} strokeWidth={1} />
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={104 + i * 29} y={141} width={25} height={3} fill={c(i < 3 ? "acento" : "linha")} />
+      ))}
+      <rect x={104} y={156} width={112} height={20} fill={c("acento")} />
+      <Txt x={160} y={169} a="middle" t="painel" w={600}>Entrar</Txt>
+    </>
+  ),
+
+  indicadores: (
+    <>
+      {[
+        ["RNCs abertas", "47", "▼ 9,6%", "sucesso", [61, 58, 55, 52, 47]],
+        ["Faturamento", "45,2k", "▲ 8,1%", "sucesso", [33, 38, 40, 41, 45]],
+        ["Atraso médio", "3,2 d", "▲ 23%", "erro", [2, 2.4, 2.6, 2.9, 3.2]],
+        ["Questões", "1.284", "", "texto-3", [3, 5, 6, 9, 12]],
+      ].map(([r, v, d, t, s], i) => {
+        const x = 18 + (i % 2) * 146;
+        const y = 22 + Math.floor(i / 2) * 82;
+        const pts = (s as number[]).map((n, k) => `${x + 82 + k * 12},${y + 60 - (n / Math.max(...(s as number[]))) * 22}`).join(" ");
+        return (
+          <g key={String(r)}>
+            <Painel x={x} y={y} w={138} h={72} />
+            <Txt x={x + 10} y={y + 16} s={8}>{r}</Txt>
+            <Txt x={x + 10} y={y + 40} s={18} w={600} mono t="texto">{v}</Txt>
+            <Txt x={x + 10} y={y + 60} s={8} t={String(t)}>{d}</Txt>
+            <polyline points={pts} fill="none" stroke={c("acento")} strokeWidth={1.3} />
+          </g>
+        );
+      })}
+    </>
+  ),
+
+  listas: (
+    <>
+      <Painel x={12} y={14} w={296} h={172} r={2} />
+      {["Todas 57", "Em andamento 43", "Entregues 14"].map((t, i) => (
+        <g key={t}>
+          <Txt x={22 + i * 72} y={32} s={8.5} t={i === 0 ? "texto" : "texto-2"} w={i === 0 ? 600 : 400}>{t}</Txt>
+          {i === 0 && <rect x={18} y={38} width={56} height={2} fill={c("acento")} />}
+        </g>
+      ))}
+      <line x1={12} y1={40} x2={308} y2={40} stroke={c("linha")} />
+      <rect x={22} y={48} width={190} height={17} fill={c("painel")} stroke={c("linha-forte")} />
+      <Txt x={30} y={60} s={8} t="texto-3">Buscar por OS, cliente…</Txt>
+      <rect x={218} y={48} width={80} height={17} fill={c("painel")} stroke={c("linha-forte")} />
+      <Txt x={224} y={60} s={8}>Status ▾</Txt>
+      <Txt x={22} y={82} s={7.5}>14 resultados</Txt>
+      <rect x={76} y={73} width={78} height={13} fill={c("acento-suave")} stroke={c("acento-borda")} />
+      <Txt x={81} y={83} s={7.5} t="acento">Status: Aberta ✕</Txt>
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i}>
+          <line x1={22} y1={96 + i * 16} x2={298} y2={96 + i * 16} stroke={c("linha")} />
+          <Txt x={26} y={108 + i * 16} s={7.5} mono t="texto">OS-104{i}</Txt>
+          <rect x={86} y={102 + i * 16} width={70} height={4} rx={2} fill={c("linha-forte")} />
+          <rect x={196} y={100 + i * 16} width={44} height={10} fill={c(["acento-suave", "painel-2", "acento-suave", "painel-2"][i])} stroke={c("linha-forte")} strokeWidth={0.5} />
+        </g>
+      ))}
+      {["‹", "1", "2", "3", "…", "8", "›"].map((t, i) => (
+        <g key={i}>
+          <rect x={186 + i * 16} y={164} width={14} height={14} fill={c(t === "1" ? "acento" : "painel")} stroke={c(t === "1" ? "acento" : "linha-forte")} />
+          <Txt x={193 + i * 16} y={174} s={7.5} a="middle" mono t={t === "1" ? "painel" : "texto-2"}>{t}</Txt>
+        </g>
+      ))}
+    </>
+  ),
+
+  arquivos: (
+    <>
+      <rect x={30} y={18} width={260} height={92} fill={c("acento-suave")} stroke={c("acento")} strokeDasharray="5 4" />
+      <path d="M160 64V40M150 49l10-10 10 10M146 72h28" fill="none" stroke={c("acento")} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <Txt x={160} y={92} a="middle" s={9} t="texto">Arraste o arquivo ou <tspan fill={c("acento")} fontWeight={600}>escolha</tspan></Txt>
+      <Txt x={160} y={104} a="middle" s={7.5} t="texto-3">.xlsx, .csv · até 5 MB</Txt>
+      {[
+        ["pontos-rede.xlsx", "48 KB", "texto-3"],
+        ["foto-pv12.heic", "Formato não aceito. Envie .xlsx, .csv.", "erro"],
+      ].map(([n, d, t], i) => (
+        <g key={String(n)}>
+          <rect x={30} y={120 + i * 32} width={260} height={30} fill={c("painel")} stroke={c("linha")} />
+          <rect x={40} y={128 + i * 32} width={11} height={14} fill="none" stroke={c(t === "erro" ? "erro" : "texto-3")} />
+          <Txt x={60} y={133 + i * 32} s={8.5} t="texto">{n}</Txt>
+          <Txt x={60} y={144 + i * 32} s={7.5} t={String(t)}>{d}</Txt>
+          <Txt x={278} y={139 + i * 32} s={9} t="texto-3" a="end">✕</Txt>
+        </g>
+      ))}
+    </>
+  ),
+
+  retorno: (
+    <>
+      {[
+        ["alerta", "Há 2 rascunhos não enviados", "Revisar"],
+        ["erro", "Medição 07 vencida há 3 dias", "Abrir"],
+      ].map(([t, m, a], i) => (
+        <g key={String(t)}>
+          <rect x={16} y={16 + i * 30} width={288} height={24} fill={c(t === "erro" ? "erro-suave" : "painel")} stroke={c(String(t))} strokeOpacity={0.5} />
+          <circle cx={30} cy={28 + i * 30} r={5} fill="none" stroke={c(String(t))} strokeWidth={1.5} />
+          <Txt x={42} y={31 + i * 30} s={8.5} t="texto">{m}</Txt>
+          <Txt x={292} y={31 + i * 30} s={8} w={600} t={String(t)} a="end">{a}</Txt>
+        </g>
+      ))}
+      <Painel x={16} y={82} w={140} h={102} />
+      <rect x={72} y={96} width={28} height={28} fill={c("painel-2")} stroke={c("linha-forte")} />
+      <path d="M86 103v14M79 110h14" stroke={c("texto-2")} strokeWidth={1.5} />
+      <Txt x={86} y={140} a="middle" s={8.5} w={600} t="texto">Nenhum RDO ainda</Txt>
+      <rect x={48} y={152} width={76} height={18} fill={c("acento")} />
+      <Txt x={86} y={164} a="middle" s={7.5} t="painel" w={600}>Criar o primeiro</Txt>
+      <Painel x={164} y={82} w={140} h={102} />
+      {[0, 1, 2].map((i) => (
+        <g key={i} opacity={0.9}>
+          <rect x={174} y={94 + i * 30} width={22} height={22} fill={c("linha")} />
+          <rect x={202} y={96 + i * 30} width={70} height={7} fill={c("linha")} />
+          <rect x={202} y={108 + i * 30} width={92} height={5} fill={c("linha")} />
+        </g>
+      ))}
+    </>
+  ),
+
+  passos: (
+    <>
+      <Painel x={14} y={16} w={292} h={110} />
+      {["Método", "Dados", "Estilo"].map((t, i) => (
+        <g key={t}>
+          {i === 1 && <rect x={15 + i * 97} y={17} width={97} height={32} fill={c("acento-suave")} />}
+          <circle cx={34 + i * 97} cy={33} r={9} fill={c(i === 0 ? "sucesso" : i === 1 ? "acento" : "painel")} stroke={c(i === 2 ? "linha-forte" : i === 0 ? "sucesso" : "acento")} />
+          <Txt x={34 + i * 97} y={36} a="middle" s={8} mono t={i === 2 ? "texto-3" : "painel"} w={600}>{i === 0 ? "✓" : i + 1}</Txt>
+          <Txt x={48 + i * 97} y={36} s={8.5} t={i === 1 ? "texto" : "texto-2"} w={i === 1 ? 600 : 400}>{t}</Txt>
+        </g>
+      ))}
+      <line x1={14} y1={49} x2={306} y2={49} stroke={c("linha")} />
+      <rect x={26} y={58} width={268} height={30} fill={c("acento-suave")} stroke={c("acento")} strokeDasharray="4 3" />
+      <rect x={14} y={98} width={292} height={28} fill={c("painel-2")} stroke={c("linha")} />
+      <rect x={196} y={104} width={44} height={16} fill={c("painel")} stroke={c("linha-forte")} />
+      <Txt x={218} y={115} a="middle" s={7.5}>Voltar</Txt>
+      <rect x={246} y={104} width={50} height={16} fill={c("acento")} />
+      <Txt x={271} y={115} a="middle" s={7.5} t="painel" w={600}>Avançar</Txt>
+      {["Quais colunas a planilha precisa?", "Em que formato vão as coordenadas?"].map((t, i) => (
+        <g key={t}>
+          <rect x={14} y={136 + i * 24} width={292} height={22} fill={c("painel")} stroke={c("linha")} />
+          <Txt x={24} y={150 + i * 24} s={8.5} t="texto">{t}</Txt>
+          <Txt x={294} y={150 + i * 24} s={8} t="texto-3" a="end">▾</Txt>
+        </g>
+      ))}
+    </>
+  ),
+
+  historico: (
+    <>
+      <Txt x={40} y={28} s={8.5} w={600}>Hoje</Txt>
+      <line x1={46} y1={36} x2={46} y2={176} stroke={c("linha-forte")} />
+      {[
+        ["sucesso", "RNC aprovada pela fiscalização", "09:12", 46],
+        ["info", "Evidência anexada (3 fotos)", "08:40", 76],
+        ["alerta", "Status: Em correção", "16:05", 128],
+        ["erro", "RNC aberta: reaterro sem ensaio", "10:30", 158],
+      ].map(([t, m, h, y]) => (
+        <g key={String(m)}>
+          <circle cx={46} cy={Number(y)} r={5} fill={c(String(t))} stroke={c("painel")} strokeWidth={2} />
+          <Txt x={60} y={Number(y) + 3} s={9} t="texto">{m}</Txt>
+          <Txt x={60} y={Number(y) + 15} s={7.5} mono t="texto-3">{h}</Txt>
+        </g>
+      ))}
+      <Txt x={40} y={110} s={8.5} w={600}>Ontem</Txt>
+    </>
+  ),
+
+  questao: (
+    <>
+      <Painel x={20} y={10} w={280} h={180} />
+      <Txt x={32} y={28} s={7.5} t="texto-3">Hidráulica · Questão 1</Txt>
+      <rect x={32} y={36} width={250} height={5} rx={2} fill={c("linha-forte")} />
+      <rect x={32} y={46} width={190} height={5} rx={2} fill={c("linha-forte")} />
+      {["A", "B", "C", "D"].map((l, i) => {
+        const certa = l === "C";
+        const errada = l === "B";
+        return (
+          <g key={l}>
+            <rect x={32} y={60 + i * 26} width={256} height={22} fill={c(certa ? "painel" : errada ? "erro-suave" : "painel")} stroke={c(certa ? "sucesso" : errada ? "erro" : "linha")} />
+            {certa && <rect x={32} y={60 + i * 26} width={256} height={22} fill={c("sucesso")} opacity={0.1} />}
+            <circle cx={46} cy={71 + i * 26} r={7} fill={c(certa ? "sucesso" : errada ? "erro" : "painel")} stroke={c(certa ? "sucesso" : errada ? "erro" : "linha-forte")} />
+            <Txt x={46} y={74 + i * 26} a="middle" s={7.5} mono w={600} t={certa || errada ? "painel" : "texto-2"}>{l}</Txt>
+            <rect x={60} y={69 + i * 26} width={[60, 50, 70, 44][i]} height={4} rx={2} fill={c("linha-forte")} />
+            {certa && <Txt x={280} y={74 + i * 26} s={7.5} w={600} t="sucesso" a="end">Resposta certa</Txt>}
+            {errada && <Txt x={280} y={74 + i * 26} s={7.5} w={600} t="erro" a="end">Sua resposta</Txt>}
+          </g>
+        );
+      })}
+      <Txt x={32} y={178} s={7.5} t="texto-3">A–E marcam · Enter confirma</Txt>
+    </>
+  ),
+
   app: (
     <>
       <Painel x={10} y={10} w={300} h={180} r={2} fill="area" />
