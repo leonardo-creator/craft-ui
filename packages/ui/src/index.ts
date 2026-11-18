@@ -25,3 +25,12 @@ export * from "./graficos/PerfilLongitudinal";
 export * from "./graficos/Gantt";
 export * from "./graficos/DiagramaNos";
 export * from "./graficos/Sparkline";
+// peças de aplicação web (mapeadas nos apps com deploy na Vercel)
+export * from "./web/logica";
+export * from "./web/Retorno";
+export * from "./web/Listas";
+export * from "./web/Indicador";
+export * from "./web/Acesso";
+export * from "./web/EnvioArquivo";
+export * from "./web/Fluxos";
+export * from "./web/CartaoQuestao";

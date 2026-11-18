@@ -56,6 +56,14 @@ export const ICONES = {
   grafico: "M4 20V4M4 20h16M8 16l4-5 3 3 5-7",
   agua: "M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z",
   eletrica: "M13 2L4 14h7l-1 8 9-12h-7z",
+  enviar: "M12 16V4M7 9l5-5 5 5M4 20h16",
+  arquivo: "M14 3H6v18h12V7zM14 3v4h4",
+  filtro: "M3 5h18l-7 8v6l-4 2v-8z",
+  olho: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+  olhoFechado: "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6",
+  cadeado: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
+  voltar: "M15 18l-6-6 6-6",
+  relogio: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2",
 } as const;
 
 export type NomeIcone = keyof typeof ICONES;
