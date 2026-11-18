@@ -29,18 +29,17 @@ function pagina<M>(carregar: () => Promise<M>, nome: keyof M) {
 const basicos = () => import("./paginas/Basicos");
 const editores = () => import("./paginas/Editores");
 
-export const GRUPOS = ["Visão geral", "Desenho", "Comandos", "Estrutura de tela", "Dados", "Exemplo"] as const;
+export const GRUPOS = ["Visão geral", "Desenho", "Comandos", "Estrutura de tela", "Dados", "Exemplo", "Projetos"] as const;
 
 export const ROTAS: Rota[] = [
   { id: "inicio", titulo: "Galeria", grupo: "Visão geral", icone: "grade", descricao: "", Componente: pagina(() => import("./paginas/Inicio"), "Inicio") },
-  { id: "sobre", titulo: "Por que existe", grupo: "Visão geral", icone: "ajuda", descricao: "", Componente: pagina(() => import("./paginas/Sobre"), "Sobre") },
-  { id: "catalogo", titulo: "Catálogo das 7 frentes", grupo: "Visão geral", icone: "tabela", descricao: "", Componente: pagina(() => import("./paginas/Catalogo"), "Catalogo") },
-  {
+  { id: "sobre", titulo: "Sobre a biblioteca", grupo: "Visão geral", icone: "ajuda", descricao: "", Componente: pagina(() => import("./paginas/Sobre"), "Sobre") },
+    {
     id: "tokens",
     titulo: "Tokens e ícones",
     grupo: "Visão geral",
     icone: "camadas",
-    descricao: "Cores, tipografia e os ícones de traço único usados nas 7 frentes.",
+    descricao: "Cores, tipografia e o conjunto de ícones de traço único.",
     vitrine: true,
     componentes: ["Icone"],
     Componente: pagina(basicos, "Tokens"),
@@ -154,6 +153,7 @@ export const ROTAS: Rota[] = [
     vitrine: true,
     Componente: pagina(() => import("./paginas/AppCompleto"), "AppCompleto"),
   },
+  { id: "catalogo", titulo: "Frentes REA", grupo: "Projetos", icone: "tabela", descricao: "", Componente: pagina(() => import("./paginas/Catalogo"), "Catalogo") },
 ];
 
 export const rotaPorId = (id: string) => ROTAS.find((r) => r.id === id);

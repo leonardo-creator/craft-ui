@@ -170,8 +170,8 @@ export function Pagina({
             <div>
               <p className="text-[13.5px] text-texto-2">
                 {substitui.length
-                  ? `Estas peças servem de base para ${substitui.length} componentes que hoje existem copiados nas frentes.`
-                  : "Nenhum componente das frentes usa estas peças como base ainda."}
+                  ? `No projeto REA, estas peças servem de base para ${substitui.length} componentes que hoje existem copiados nas frentes.`
+                  : "Nenhum projeto registrado usa estas peças como base ainda."}
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {[...porFrente].map(([f, n]) => (

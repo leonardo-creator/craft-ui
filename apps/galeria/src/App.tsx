@@ -7,6 +7,8 @@ function lerHash() {
   return rotaPorId(id) ? id : "inicio";
 }
 
+const PAGINAS_COM_DESENHO = new Set(["vista3d", "prancheta", "area", "comandos", "app"]);
+
 function lerTema(): Tema {
   let t: Tema = "claro";
   try {
@@ -78,7 +80,11 @@ export function App() {
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       const alvo = e.target as HTMLElement;
-      if (e.key !== "/" || alvo.closest("input, textarea, [contenteditable=true]")) return;
+      if (e.key === "Escape") setAberto(false);
+      if (e.key !== "/" || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      // não rouba o foco de campo, de diálogo aberto nem da prancheta/3D (onde "/" é fração digitada)
+      if (alvo.closest("input, textarea, select, [contenteditable=true], canvas, svg") || document.querySelector('[aria-modal="true"], [role="dialog"]')) return;
+      if (PAGINAS_COM_DESENHO.has(lerHash())) return; // o editor escuta a janela inteira
       e.preventDefault();
       setAberto(true);
       busca.current?.focus();
@@ -124,13 +130,13 @@ export function App() {
 
       <nav
         aria-label="Seções da galeria"
-        className={`gaveta fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-linha bg-painel md:sticky md:top-0 md:h-screen md:translate-x-0 ${aberto ? "translate-x-0" : "-translate-x-full"}`}
+        className={`gaveta fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-linha bg-painel md:sticky md:top-0 md:h-screen md:translate-x-0 ${aberto ? "translate-x-0" : "-translate-x-full max-md:invisible"}`}
       >
         <a href="#/inicio" className="flex items-center gap-2.5 px-4 pt-4 pb-3">
           <Marca />
           <span>
             <span className="titulo-galeria block text-[16px] leading-tight font-bold">craft/ui</span>
-            <span className="block text-[11px] text-texto-3">Interface das 7 frentes REA</span>
+            <span className="block text-[11px] text-texto-3">Biblioteca de componentes</span>
           </span>
         </a>
 

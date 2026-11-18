@@ -1,6 +1,7 @@
 # craft-ui
 
-Biblioteca única de componentes + galeria das 7 frentes REA:
+Biblioteca única de componentes + galeria para todas as aplicações do Leonardo.
+Primeiro projeto a migrar: as 7 frentes REA —
 01 Eberick · 03 QiBuilder · 04 Project · 05 WaterGEMS · 06 SAP2000 · 07 SewerGEMS · 08 CYPE 3D.
 
 Hoje cada frente tem sua cópia de `Ribbon.tsx` (6 cópias, 252–1.815 linhas), `Docks.tsx` (5),

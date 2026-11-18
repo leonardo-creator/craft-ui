@@ -32,7 +32,7 @@ export function Catalogo() {
 
   return (
     <article className="mx-auto max-w-[1240px] px-4 pt-6 sm:px-8 sm:pt-10">
-      <Cabecalho grupo="Visão geral" titulo="Catálogo das 7 frentes" resumo={<>
+      <Cabecalho grupo="Projetos" titulo="Frentes REA: inventário" resumo={<>
         Todos os {INV.length} componentes .tsx das frentes, agrupados por tipo, com a peça do @craft/ui que passa a ser a base de cada um. Telas de domínio (ex.:
         Sapatas, Vento, Sprinklers) continuam na frente, mas montadas com Diálogo + Campo + Propriedades em vez de HTML solto.
       </>} />
