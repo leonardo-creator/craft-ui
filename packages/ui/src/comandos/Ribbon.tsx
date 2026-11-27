@@ -69,6 +69,7 @@ export function Ribbon({
   guia: guiaControlada,
   aoTrocarGuia,
   colorido = true,
+  guiasComoBotao = false,
 }: {
   /** Chave de persistência. */
   id: string;
@@ -87,6 +88,8 @@ export function Ribbon({
   aoTrocarGuia?: (id: string) => void;
   /** Ícones na cor da família (padrão: sim). */
   colorido?: boolean;
+  /** Contrato legado (L02): guias com papel `button` em vez de `tab`. */
+  guiasComoBotao?: boolean;
 }) {
   const chave = `craft-ui:ribbon:${id}`;
   const salvo = lerArmazenado<{ guia?: string; minimizado?: boolean }>(chave, {});
@@ -199,7 +202,7 @@ export function Ribbon({
 
   return (
     <div className="border-b border-linha bg-painel" data-craft-ribbon="">
-      <div role="tablist" className="flex items-end gap-0.5 border-b border-linha bg-painel-2 px-2 pt-1">
+      <div role={guiasComoBotao ? undefined : "tablist"} className="flex items-end gap-0.5 border-b border-linha bg-painel-2 px-2 pt-1">
         {todas.map((g) => {
           const c = g.id.startsWith("ctx:");
           const ativa = g.id === guia.id;
@@ -207,7 +210,7 @@ export function Ribbon({
             <button
               key={g.id}
               type="button"
-              role="tab"
+              role={guiasComoBotao ? undefined : "tab"}
               aria-selected={ativa}
               data-testid={prefixoTestidGuia ? `${prefixoTestidGuia}-${g.id}` : undefined}
               onClick={() => {
