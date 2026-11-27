@@ -3,9 +3,13 @@
  * 1815 linhas cada, um callback por botão). Aqui as guias são DADO
  * (ids de comandos) e o ribbon:
  *  - mostra guia CONTEXTUAL colorida quando há seleção (ex.: "Barra");
- *  - recolhe grupos que não cabem em um botão-menu (da direita p/ a esquerda);
+ *  - cada grupo tem botões GRANDES (`comandos`) e botões PEQUENOS em colunas
+ *    de 3 linhas (`pequenos`), como a faixa dos programas de referência;
+ *  - NUNCA rola: quando falta largura, primeiro os pequenos ficam só com
+ *    ícone, depois os grupos do fim viram um botão-menu (da direita p/ a
+ *    esquerda); a largura volta → tudo reabre;
  *  - pode ser minimizado (duplo clique na guia ou Ctrl+F1) e lembra disso;
- *  - lembra a última guia aberta.
+ *  - lembra a última guia aberta (ou segue a guia controlada por `guia`).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { NomeIcone } from "../base/icones";
@@ -31,7 +35,10 @@ export interface ComboRibbon {
 
 export interface GrupoRibbon {
   rotulo: string;
+  /** Botões grandes (ícone em cima, rótulo embaixo). */
   comandos: string[];
+  /** Botões pequenos, empilhados em colunas de 3 linhas depois dos grandes. */
+  pequenos?: string[];
   /** Submenu por id de comando (L08): o botão ganha ▾ com itens extras. */
   submenu?: Record<string, ItemSubmenu[]>;
   /** Um combo por grupo (L08), renderizado após os botões. */
@@ -43,6 +50,14 @@ export interface GuiaRibbon {
   grupos: GrupoRibbon[];
 }
 
+const LINHAS_PEQUENOS = 3;
+
+function colunas<T>(itens: T[], n: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < itens.length; i += n) out.push(itens.slice(i, i + n));
+  return out;
+}
+
 export function Ribbon({
   id,
   guias,
@@ -50,6 +65,10 @@ export function Ribbon({
   contexto,
   aDireita,
   prefixoTestid,
+  prefixoTestidGuia,
+  guia: guiaControlada,
+  aoTrocarGuia,
+  colorido = true,
 }: {
   /** Chave de persistência. */
   id: string;
@@ -61,12 +80,25 @@ export function Ribbon({
   aDireita?: React.ReactNode;
   /** Prefixo legado de testid (L02): "rb" → data-testid="rb-<id>". */
   prefixoTestid?: string;
+  /** Prefixo do testid das guias: "guia" → data-testid="guia-<id da guia>". */
+  prefixoTestidGuia?: string;
+  /** Guia aberta controlada pelo app (ex.: um comando da paleta abre a guia dele). */
+  guia?: string;
+  aoTrocarGuia?: (id: string) => void;
+  /** Ícones na cor da família (padrão: sim). */
+  colorido?: boolean;
 }) {
   const chave = `craft-ui:ribbon:${id}`;
   const salvo = lerArmazenado<{ guia?: string; minimizado?: boolean }>(chave, {});
-  const [guiaAtual, setGuia] = useState(salvo.guia ?? guias[0]?.id);
+  const [guiaInterna, setGuiaInterna] = useState(salvo.guia ?? guias[0]?.id);
+  const guiaAtual = guiaControlada ?? guiaInterna;
+  const setGuia = (g: string) => {
+    setGuiaInterna(g);
+    aoTrocarGuia?.(g);
+  };
   const [minimizado, setMinimizado] = useState(!!salvo.minimizado);
-  const [recolhidos, setRecolhidos] = useState(0);
+  // 0 = tudo aberto; 1 = pequenos só com ícone; 2.. = (n−1) grupos recolhidos do fim
+  const [aperto, setAperto] = useState(0);
   const [menuGrupo, setMenuGrupo] = useState<number | null>(null);
   const [submenuAberto, setSubmenuAberto] = useState<string | null>(null);
   const faixa = useRef<HTMLDivElement>(null);
@@ -98,28 +130,72 @@ export function Ribbon({
     return () => window.removeEventListener("keydown", f);
   }, []);
 
-  // Recolhe grupos do fim enquanto a faixa transbordar.
-  useLayoutEffect(() => setRecolhidos(0), [guia?.id]);
+  // Aperta enquanto a faixa transbordar (sem scroll, nunca).
+  useLayoutEffect(() => setAperto(0), [guia?.id]);
   useLayoutEffect(() => {
     const el = faixa.current;
     if (!el || !guia) return;
-    if (el.scrollWidth > el.clientWidth + 1 && recolhidos < guia.grupos.length) setRecolhidos((r) => r + 1);
+    if (el.scrollWidth > el.clientWidth + 1 && aperto < guia.grupos.length + 1) setAperto((a) => a + 1);
   });
   useEffect(() => {
     const el = faixa.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === "undefined") return;
     let largura = el.clientWidth;
     const ro = new ResizeObserver(() => {
-      if (el.clientWidth > largura) setRecolhidos(0);
+      if (el.clientWidth > largura) setAperto(0);
       largura = el.clientWidth;
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [minimizado]);
 
   if (!guia) return null;
+  const soIconePequenos = aperto >= 1;
+  const recolhidos = Math.max(0, aperto - 1);
   const nAbertos = guia.grupos.length - recolhidos;
   const ehCtx = guia.id.startsWith("ctx:");
+  const tid = (sufixo: string) => `${prefixoTestid ? `${prefixoTestid}-` : ""}${sufixo}`;
+
+  const botaoComMais = (cid: string, gr: GrupoRibbon, el: React.ReactNode) => (
+    <div key={cid} className="relative flex items-center">
+      {el}
+      {gr.submenu?.[cid] && (
+        <div className="relative">
+          <button
+            type="button"
+            aria-label={`mais opções de ${cid}`}
+            data-testid={tid(`${cid}-mais`)}
+            onClick={() => setSubmenuAberto(submenuAberto === cid ? null : cid)}
+            className="h-5 w-4 text-[9px] text-texto-3 hover:text-texto"
+          >
+            ▾
+          </button>
+          {submenuAberto === cid && (
+            <div
+              onClick={() => setSubmenuAberto(null)}
+              className="absolute left-0 top-full z-40 mt-1 flex min-w-[160px] flex-col border border-linha bg-painel p-1 shadow-flutuante"
+            >
+              {gr.submenu[cid].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-testid={tid(item.id)}
+                  onClick={() => {
+                    setSubmenuAberto(null);
+                    item.executar?.();
+                  }}
+                  className="flex items-center gap-2 px-2 py-1 text-left text-[11px] hover:bg-acento-suave"
+                >
+                  {item.icone && <Icone nome={item.icone} tamanho={14} colorido={colorido} />}
+                  {item.rotulo}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="border-b border-linha bg-painel" data-craft-ribbon="">
@@ -130,8 +206,10 @@ export function Ribbon({
           return (
             <button
               key={g.id}
+              type="button"
               role="tab"
               aria-selected={ativa}
+              data-testid={prefixoTestidGuia ? `${prefixoTestidGuia}-${g.id}` : undefined}
               onClick={() => {
                 setGuia(g.id);
                 if (minimizado) setMinimizado(false);
@@ -168,54 +246,40 @@ export function Ribbon({
         </div>
       </div>
       {!minimizado && (
-        <div ref={faixa} className={`flex h-[78px] items-stretch overflow-hidden px-1 ${ehCtx ? "bg-contexto-suave" : ""}`}>
+        <div
+          ref={faixa}
+          data-craft-ribbon-faixa=""
+          data-aperto={aperto}
+          className={`flex h-[86px] items-stretch overflow-hidden px-1 ${ehCtx ? "bg-contexto-suave" : ""}`}
+        >
           {guia.grupos.slice(0, nAbertos).map((gr) => (
-            <div key={gr.rotulo} className="flex shrink-0 flex-col border-r border-linha px-1">
+            <div key={gr.rotulo} className="flex shrink-0 flex-col border-r border-linha px-1" data-grupo-ribbon={gr.rotulo}>
               <div className="flex flex-1 items-center gap-0.5">
-                {gr.comandos.map((id) => (
-                  <div key={id} className="relative flex items-center">
-                    <BotaoComando id={id} grande contextual={ehCtx} prefixoTestid={prefixoTestid} />
-                    {gr.submenu?.[id] && (
-                      <div className="relative">
-                        <button
-                          type="button"
-                          aria-label={`mais opções de ${id}`}
-                          data-testid={`${prefixoTestid ? `${prefixoTestid}-` : ""}${id}-mais`}
-                          onClick={() => setSubmenuAberto(submenuAberto === id ? null : id)}
-                          className="h-5 w-4 text-[9px] text-texto-3 hover:text-texto"
-                        >
-                          ▾
-                        </button>
-                        {submenuAberto === id && (
-                          <div
-                            onClick={() => setSubmenuAberto(null)}
-                            className="absolute left-0 top-full z-40 mt-1 flex min-w-[160px] flex-col border border-linha bg-painel p-1 shadow-flutuante"
-                          >
-                            {gr.submenu[id].map((item) => (
-                              <button
-                                key={item.id}
-                                type="button"
-                                data-testid={`${prefixoTestid ? `${prefixoTestid}-` : ""}${item.id}`}
-                                onClick={() => {
-                                  setSubmenuAberto(null);
-                                  item.executar?.();
-                                }}
-                                className="flex items-center gap-2 px-2 py-1 text-left text-[11px] hover:bg-acento-suave"
-                              >
-                                {item.icone && <Icone nome={item.icone} tamanho={14} />}
-                                {item.rotulo}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                {gr.comandos.map((cid) =>
+                  botaoComMais(cid, gr, <BotaoComando id={cid} grande colorido={colorido} contextual={ehCtx} prefixoTestid={prefixoTestid} />),
+                )}
+                {colunas(gr.pequenos ?? [], LINHAS_PEQUENOS).map((col, i) => (
+                  <div key={i} className="flex flex-col justify-center">
+                    {col.map((cid) =>
+                      botaoComMais(
+                        cid,
+                        gr,
+                        <BotaoComando
+                          id={cid}
+                          compacto
+                          densidade={soIconePequenos ? "icone" : "rotulo"}
+                          colorido={colorido}
+                          contextual={ehCtx}
+                          prefixoTestid={prefixoTestid}
+                        />,
+                      ),
                     )}
                   </div>
                 ))}
                 {gr.combo && (
                   <select
                     aria-label={gr.combo.id}
-                    data-testid={`${prefixoTestid ? `${prefixoTestid}-` : ""}${gr.combo.id}`}
+                    data-testid={tid(gr.combo.id)}
                     value={gr.combo.valor}
                     onChange={(e) => gr.combo!.aoTrocar(e.target.value)}
                     className="ml-1 h-8 border border-linha bg-painel px-1 text-[11px] text-texto"
@@ -233,6 +297,7 @@ export function Ribbon({
             <div key={gr.rotulo} className="relative flex shrink-0 flex-col border-r border-linha px-1">
               <button
                 type="button"
+                data-testid={tid(`grupo-${gr.rotulo}`)}
                 onClick={() => setMenuGrupo(menuGrupo === i ? null : i)}
                 className="flex flex-1 flex-col items-center justify-center gap-0.5 px-2 text-[11px] hover:bg-acento-suave"
               >
@@ -240,9 +305,12 @@ export function Ribbon({
                 {gr.rotulo}
               </button>
               {menuGrupo === i && (
-                <div onClick={() => setMenuGrupo(null)} className="fixed z-40 mt-[70px] flex flex-col border border-linha bg-painel p-1 shadow-flutuante">
-                  {gr.comandos.map((id) => (
-                    <BotaoComando key={id} id={id} />
+                <div
+                  onClick={() => setMenuGrupo(null)}
+                  className="fixed z-40 mt-[78px] flex max-h-[70vh] flex-col overflow-y-auto border border-linha bg-painel p-1 shadow-flutuante"
+                >
+                  {[...gr.comandos, ...(gr.pequenos ?? [])].map((cid) => (
+                    <BotaoComando key={cid} id={cid} compacto colorido={colorido} prefixoTestid={prefixoTestid} />
                   ))}
                 </div>
               )}
