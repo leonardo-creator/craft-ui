@@ -30,6 +30,7 @@ export * from "./viewport/geometria";
 export * from "./viewport/modelo";
 export * from "./viewport/Prancheta2D";
 export * from "./viewport/EntradaCoordenada";
+export * from "./viewport/cadInput";
 export * from "./graficos/escalas";
 export * from "./graficos/GraficoXY";
 export * from "./graficos/GraficoCombo";

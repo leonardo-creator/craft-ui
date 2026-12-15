@@ -92,8 +92,8 @@ export function Viewport3D(props: Viewport3DProps) {
       if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") return;
       if (!ativa.current) return;
       const t = e.key.toLowerCase();
-      if (t === "x" || t === "y" || t === "z") {
-        const ix = (t === "x" ? 0 : t === "y" ? 1 : 2) as Eixo;
+      if (t === "x" || t === "y" || t === "z" || e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        const ix = (t === "x" || e.key === "ArrowRight" ? 0 : t === "y" || e.key === "ArrowLeft" ? 1 : 2) as Eixo;
         onTrava?.(trava === ix ? null : ix);
       } else if (e.key === "Escape") {
         ponte.current?.cancelar();
