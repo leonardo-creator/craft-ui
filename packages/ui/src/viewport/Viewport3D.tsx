@@ -42,14 +42,49 @@ export interface Viewport3DProps {
 
 const CORES_ORIENT = { "em-pe": "#2563eb", deitada: "#16a34a", inclinada: "#ea580c" };
 
+export type PresetCamera3D = "iso" | "topo" | "frente" | "lateral";
+
+const POSICOES_PRESET: Record<PresetCamera3D, [number, number, number]> = {
+  iso: [12, -16, 10],
+  topo: [2.5, -0.01, 22],
+  frente: [2.5, -22, 1.5],
+  lateral: [22, 0, 1.5],
+};
+
+function ControladorCamera({
+  preset,
+  seq,
+}: {
+  preset: PresetCamera3D;
+  seq: number;
+}) {
+  const { camera, controls } = useThree();
+  useEffect(() => {
+    if (seq === 0) return;
+    const [x, y, z] = POSICOES_PRESET[preset];
+    camera.position.set(x, y, z);
+    const ctrl = controls as unknown as { target?: THREE.Vector3; update?: () => void } | null;
+    ctrl?.target?.set(2.5, 0, 1.5);
+    ctrl?.update?.();
+  }, [preset, seq, camera, controls]);
+  return null;
+}
+
 export function Viewport3D(props: Viewport3DProps) {
   const [digitando, setDigitando] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [passo, setPasso] = useState(1);
+  const [presetCam, setPresetCam] = useState<PresetCamera3D>("iso");
+  const [presetSeq, setPresetSeq] = useState(0);
   const ponte = useRef<{ aplicar: (t: string) => string | null; cancelar: () => void } | null>(null);
   const caixa = useRef<HTMLDivElement>(null);
   const { trava, onTrava, ferramenta = "barra" } = props;
   const ativa = useVistaAtiva(caixa);
+
+  const aplicarPreset = (p: PresetCamera3D) => {
+    setPresetCam(p);
+    setPresetSeq((n) => n + 1);
+  };
 
   useEffect(() => {
     function k(e: KeyboardEvent) {
@@ -80,6 +115,7 @@ export function Viewport3D(props: Viewport3DProps) {
         <hemisphereLight args={["#ffffff", "#9ca3af", 2.2]} />
         <directionalLight position={[10, -8, 20]} intensity={1.2} />
         <OrbitControls makeDefault enableDamping target={[2.5, 0, 1.5]} mouseButtons={{ LEFT: undefined as unknown as THREE.MOUSE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }} />
+        <ControladorCamera preset={presetCam} seq={presetSeq} />
         <Cena {...props} ponte={ponte} onPasso={setPasso} />
         <GizmoHelper alignment="top-right" margin={[64, 64]}>
           <GizmoViewcube faces={["Direita", "Esquerda", "Fundos", "Frente", "Topo", "Base"]} color={props.tema === "escuro" ? "#1f2937" : "#f3f4f6"} textColor={props.tema === "escuro" ? "#e5e7eb" : "#111827"} strokeColor="#9ca3af" />
@@ -89,6 +125,18 @@ export function Viewport3D(props: Viewport3DProps) {
         <span className="border border-linha bg-painel px-1.5 text-texto-2">plano {props.plano ?? "XY"}</span>
         <span className="border border-linha bg-painel px-1.5 text-texto-2">grade {formatarPasso(passo)}</span>
         {trava != null && <span className="bg-acento px-1.5 text-white">trava {"XYZ"[trava]}</span>}
+      </div>
+      <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded border border-linha bg-painel/95 p-1 text-[10px] shadow-sm">
+        {(["iso", "topo", "frente", "lateral"] as PresetCamera3D[]).map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => aplicarPreset(p)}
+            className="rounded px-1.5 py-0.5 capitalize text-texto-2 hover:bg-acento-suave hover:text-acento"
+          >
+            {p === "iso" ? "Iso" : p}
+          </button>
+        ))}
       </div>
       <div className="pointer-events-none absolute bottom-2 left-2 text-[10px] text-texto-3">
         Esquerdo: desenhar · Direito: girar · Meio: mover · Roda: zoom · X/Y/Z: travar · digite para coordenada

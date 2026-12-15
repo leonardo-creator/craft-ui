@@ -28,7 +28,7 @@ export interface DialogoProps {
   rotuloCancelar?: string;
   /** Mensagem de erro de validação (faixa vermelha fixa). */
   erro?: string | null;
-  largura?: "p" | "m" | "g";
+  largura?: "p" | "m" | "g" | "xg";
   /** false = flutuante, não bloqueia a tela. */
   modal?: boolean;
   /** Chave para lembrar posição (diálogos não modais). */
@@ -41,9 +41,15 @@ export interface DialogoProps {
    * foco inicial em Cancelar — Enter sozinho nunca destrói nada.
    */
   perigo?: boolean;
+  /** data-testid opcional aplicado ao botão ✕ de fechar no cabeçalho. */
+  fecharTestId?: string;
+  /** data-testid opcional aplicado ao botão Cancelar no rodapé. */
+  cancelarTestId?: string;
+  /** data-testid opcional aplicado ao botão Confirmar (OK) no rodapé. */
+  confirmarTestId?: string;
 }
 
-const LARGURAS = { p: 360, m: 520, g: 760 };
+const LARGURAS = { p: 360, m: 520, g: 760, xg: 900 };
 
 export function Dialogo({
   aberto,
@@ -53,7 +59,7 @@ export function Dialogo({
   onFechar,
   onConfirmar,
   rotuloConfirmar = "OK",
-  rotuloCancelar = "Cancelar",
+  rotuloCancelar,
   erro,
   largura = "m",
   modal = true,
@@ -61,6 +67,9 @@ export function Dialogo({
   rodapeEsquerda,
   confirmarDesabilitado,
   perigo,
+  fecharTestId,
+  cancelarTestId,
+  confirmarTestId,
 }: DialogoProps) {
   const caixa = useRef<HTMLFormElement>(null);
   const idTitulo = useId();
@@ -134,6 +143,7 @@ export function Dialogo({
     window.addEventListener("pointerup", soltar);
   }
 
+  const textoBotaoFechar = rotuloCancelar ?? (onConfirmar ? "Cancelar" : "Fechar");
   const estilo: React.CSSProperties = { width: `min(${LARGURAS[largura]}px, calc(100vw - 24px))` };
   if (pos) Object.assign(estilo, { position: "fixed", left: pos.x, top: pos.y });
 
@@ -146,35 +156,35 @@ export function Dialogo({
       onSubmit={enviar}
       onKeyDown={tecla}
       style={estilo}
-      className={`flex max-h-[calc(100vh-48px)] flex-col border border-linha-forte bg-painel shadow-flutuante ${
+      className={`flex max-h-[calc(100vh-48px)] flex-col overflow-hidden rounded-xl border border-linha-forte bg-painel shadow-2xl ${
         !pos && !modal ? "fixed right-6 top-20" : ""
       } z-[80]`}
     >
-      <header onPointerDown={arrastar} className="flex cursor-move select-none items-start gap-2 border-b border-linha bg-painel-2 px-3 py-2">
+      <header onPointerDown={arrastar} className="flex cursor-move select-none items-start gap-3 border-b border-linha bg-painel-2 px-5 py-3.5">
         <div className="min-w-0 flex-1">
-          <h2 id={idTitulo} className="text-[13px] font-semibold text-texto">
+          <h2 id={idTitulo} className="text-[14.5px] font-semibold tracking-tight text-texto">
             {titulo}
           </h2>
           {subtitulo && <p className="mt-0.5 text-[11px] text-texto-3">{subtitulo}</p>}
         </div>
-        <button type="button" data-fechar onClick={onFechar} title="Fechar (Esc)" className="flex h-6 w-6 items-center justify-center text-texto-3 hover:text-texto">
+        <button type="button" data-fechar data-testid={fecharTestId} onClick={onFechar} title="Fechar (Esc)" className="flex h-7 w-7 items-center justify-center rounded-lg text-texto-2 transition-colors hover:bg-fundo hover:text-texto">
           <Icone nome="fechar" tamanho={15} />
         </button>
       </header>
-      <div className="flex-1 overflow-auto px-3 py-2">{children}</div>
+      <div className="flex-1 overflow-auto px-5 py-4">{children}</div>
       {erro && (
         <div role="alert" className="flex items-center gap-2 border-t border-erro/30 bg-erro-suave px-3 py-1.5 text-[12px] text-erro">
           <Icone nome="alerta" tamanho={15} /> {erro}
         </div>
       )}
-      <footer className="flex items-center gap-2 border-t border-linha px-3 py-2">
+      <footer className="flex items-center gap-2.5 border-t border-linha bg-painel-2/60 px-5 py-3">
         {rodapeEsquerda}
         <span className="flex-1" />
-        <Botao type="button" data-cancelar onClick={onFechar}>
-          {rotuloCancelar}
+        <Botao type="button" data-cancelar data-testid={cancelarTestId} onClick={onFechar}>
+          {textoBotaoFechar}
         </Botao>
         {onConfirmar && (
-          <Botao type="submit" data-confirmar variante={perigo ? "perigo" : "primario"} disabled={confirmarDesabilitado}>
+          <Botao type="submit" data-confirmar data-testid={confirmarTestId} variante={perigo ? "perigo" : "primario"} disabled={confirmarDesabilitado}>
             {rotuloConfirmar}
           </Botao>
         )}
@@ -184,7 +194,7 @@ export function Dialogo({
 
   if (!modal) return janela;
   return (
-    <div className="fixed inset-0 z-[79] flex items-center justify-center bg-black/30" onMouseDown={(e) => e.target === e.currentTarget && onFechar()}>
+    <div className="fixed inset-0 z-[79] flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px]" onMouseDown={(e) => e.target === e.currentTarget && onFechar()}>
       {janela}
     </div>
   );

@@ -105,6 +105,12 @@ export const ICONES = {
   cobrimento: "M3 3h18v18H3zM7 7h10v10H7z",
   detalhar: "M4 19h16M5 19V9l7-5 7 5v10M8 14h8M8 11h8",
   simbolo: "M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z",
+  // ── Web/nuvem (login, sessão e projetos na nuvem) ──
+  google: "M20.5 12a8.5 8.5 0 1 1-2.49-6.01M20.5 12h-8.5",
+  entrar: "M13 4h6v16h-6M3 12h10M9 8l4 4-4 4",
+  sair: "M11 4H5v16h6M21 12H11M15 8l4 4-4 4",
+  nuvem: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z",
+  projetos: "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
 } as const;
 
 export type NomeIcone = keyof typeof ICONES;

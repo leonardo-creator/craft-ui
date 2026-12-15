@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alternar, Avisos, Botao, Campo, Dialogo, GrupoCampos, ICONES, Icone, InputEngenharia, MenuContexto, Segmentado, Selecao, TabelaDados, avisar, type ColunaTabela, type NomeIcone } from "@craft/ui";
+import { Alternar, Avisos, Botao, Campo, Dialogo, GrupoCampos, ICONES, Icone, InputEngenharia, MenuContexto, Segmentado, Selecao, Spinner, TabelaDados, TelaCarregamento, avisar, type ColunaTabela, type NomeIcone } from "@craft/ui";
 import { Demo, Pagina } from "../Pagina";
 
 export function Tokens() {
@@ -303,6 +303,15 @@ avisar("Removido.", { acao: { rotulo: "Desfazer", executar: desfazer } });
             { id: "del", rotulo: "Excluir tudo…", icone: "apagar", perigo: true, executar: () => setExcluir(true) },
           ]} />
       )}
+      <Demo className="flex flex-wrap items-center gap-4 p-4">
+        <Spinner tamanho="sm" />
+        <Spinner tamanho="md" />
+        <Spinner tamanho="lg" />
+        <span className="text-[12px] text-texto-3">Spinner acessível (sm / md / lg) com motion-safe:animate-spin.</span>
+      </Demo>
+      <Demo className="h-44 p-2">
+        <TelaCarregamento titulo="Carregando o projeto…" subtitulo="Preparando cronograma e recursos" tamanho="md" />
+      </Demo>
       <Dialogo perigo aberto={excluir} titulo="Excluir todos os itens?" subtitulo="Não dá para desfazer." rotuloConfirmar="Excluir"
         onFechar={() => setExcluir(false)} onConfirmar={() => { setItens([]); setExcluir(false); }}>
         <p className="text-[12px] text-texto-2">O foco começa em Cancelar: Enter sozinho não exclui.</p>

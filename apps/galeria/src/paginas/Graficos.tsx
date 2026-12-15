@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { DiagramaBarra, DiagramaNos, Gantt, GraficoXY, intersecoes, PerfilLongitudinal, Segmentado, Sparkline, caminhoCritico, formatarNumero, type TarefaGantt } from "@craft/ui";
+import { DiagramaBarra, DiagramaNos, Gantt, GraficoBarrasEmpilhadas, GraficoParetoABC, GraficoXY, intersecoes, PerfilLongitudinal, Segmentado, Sparkline, caminhoCritico, formatarNumero, type TarefaGantt } from "@craft/ui";
 import { Demo, Pagina } from "../Pagina";
 
 export function GraficosPag() {
@@ -104,6 +104,36 @@ export function GraficosPag() {
 
       <h3 className="mb-2 mt-6 text-[13px] font-semibold">Diagrama de rede / PERT (04 DiagramaRede/Pert, 03 Unifilar)</h3>
       <RedeDemo />
+
+      <h3 className="mb-2 mt-6 text-[13px] font-semibold">Histograma empilhado multi-recurso e Curva ABC / Pareto (04 Krono)</h3>
+      <Demo className="space-y-4 p-2">
+        <GraficoBarrasEmpilhadas
+          series={[
+            { id: "ped", nome: "Pedreiro" },
+            { id: "ser", nome: "Servente" },
+            { id: "arm", nome: "Armador" },
+          ]}
+          pontos={[
+            { chave: "S1", rotulo: "Sem 1", valores: { ped: 4, ser: 6, arm: 2 }, capacidade: 12 },
+            { chave: "S2", rotulo: "Sem 2", valores: { ped: 6, ser: 8, arm: 3 }, capacidade: 12 },
+            { chave: "S3", rotulo: "Sem 3", valores: { ped: 5, ser: 5, arm: 2 }, capacidade: 12 },
+            { chave: "S4", rotulo: "Sem 4", valores: { ped: 3, ser: 4, arm: 1 }, capacidade: 12 },
+          ]}
+          unidade="pessoas"
+          altura={220}
+        />
+        <GraficoParetoABC
+          itens={[
+            { id: "1", nome: "Concreto FCK 30", valor: 420000, pctIndividual: 42, pctAcumulado: 42, classe: "A", subtipo: "Material" },
+            { id: "2", nome: "Aço CA-50", valor: 260000, pctIndividual: 26, pctAcumulado: 68, classe: "A", subtipo: "Material" },
+            { id: "3", nome: "Pedreiro", valor: 120000, pctIndividual: 12, pctAcumulado: 80, classe: "A", subtipo: "Mão de obra" },
+            { id: "4", nome: "Servente", valor: 100000, pctIndividual: 10, pctAcumulado: 90, classe: "B", subtipo: "Mão de obra" },
+            { id: "5", nome: "Betoneira", valor: 50000, pctIndividual: 5, pctAcumulado: 95, classe: "B", subtipo: "Equipamento" },
+            { id: "6", nome: "Cimento CP-II", valor: 50000, pctIndividual: 5, pctAcumulado: 100, classe: "C", subtipo: "Material" },
+          ]}
+          altura={220}
+        />
+      </Demo>
 
       <h3 className="mb-2 mt-6 text-[13px] font-semibold">Sparkline em tabela (05 Sparkline)</h3>
       <Demo className="p-2">

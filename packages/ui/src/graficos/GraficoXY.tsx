@@ -72,6 +72,8 @@ export interface GraficoXYProps {
   legenda?: boolean;
   camadaExtra?: (e: EscalasGrafico) => ReactNode;
   formatarX?: (v: number) => string;
+  formatarY?: (v: number) => string;
+  formatarY2?: (v: number) => string;
 }
 
 export function useTamanho<T extends HTMLElement>() {
@@ -109,6 +111,8 @@ export function GraficoXY({
   legenda = true,
   camadaExtra,
   formatarX,
+  formatarY,
+  formatarY2,
 }: GraficoXYProps) {
   const [ref, tam] = useTamanho<HTMLDivElement>();
   const clip = useId().replace(/:/g, "");
@@ -138,6 +142,8 @@ export function GraficoXY({
   const px = passoBonito(domX[1] - domX[0], Math.max(2, Math.floor(area.w / 90)));
   const py = passoBonito(domY[1] - domY[0], Math.max(2, Math.floor(area.h / 45)));
   const fx = formatarX ?? ((v: number) => formatarNumero(v, px));
+  const fy = formatarY ?? ((v: number) => formatarNumero(v, py));
+  const fy2 = formatarY2 ?? ((v: number) => formatarNumero(v, py2));
   const arrasto = useRef<{ x: number; dom: [number, number] } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -208,7 +214,7 @@ export function GraficoXY({
             <g key={`y${v}`}>
               <line x1={area.x} x2={area.x + area.w} y1={ey(v)} y2={ey(v)} stroke={v === 0 ? "var(--cr-linha-forte)" : "var(--cr-linha)"} />
               <text x={area.x - 6} y={ey(v) + 3.5} textAnchor="end" className="fill-texto-2 font-mono text-[10.5px]">
-                {formatarNumero(v, py)}
+                {fy(v)}
               </text>
             </g>
           ))}
@@ -230,7 +236,7 @@ export function GraficoXY({
           {temDir &&
             my2.map((v) => (
               <text key={`y2${v}`} x={area.x + area.w + 6} y={ey2(v) + 3.5} className="fill-texto-2 font-mono text-[10.5px]">
-                {formatarNumero(v, py2)}
+                {fy2(v)}
               </text>
             ))}
           {temDir && tituloY2 && (
@@ -310,7 +316,17 @@ export function GraficoXY({
                 <div key={s.id} className="flex items-center gap-1.5">
                   <span className="inline-block h-0.5 w-3" style={{ background: cor }} />
                   <span className="text-texto-2">{s.nome}</span>
-                  <span className="ml-auto pl-3 text-texto">{v == null ? "—" : `${formatarNumero(v, (s.eixo === "dir" ? py2 : py) / 10)} ${s.unidade ?? (s.eixo === "dir" ? unidadeY2 : unidadeY) ?? ""}`}</span>
+                  <span className="ml-auto pl-3 text-texto">
+                    {v == null
+                      ? "—"
+                      : s.eixo === "dir"
+                        ? formatarY2
+                          ? formatarY2(v)
+                          : `${formatarNumero(v, py2 / 10)} ${s.unidade ?? unidadeY2 ?? ""}`
+                        : formatarY
+                          ? formatarY(v)
+                          : `${formatarNumero(v, py / 10)} ${s.unidade ?? unidadeY ?? ""}`}
+                  </span>
                 </div>
               );
             })}

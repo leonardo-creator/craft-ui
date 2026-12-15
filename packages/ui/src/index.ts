@@ -1,3 +1,5 @@
+"use client";
+
 // @craft/ui — componentes compartilhados das 7 frentes.
 // 3D (three/R3F) fica em "@craft/ui/viewport".
 export * from "./base/icones";
@@ -30,6 +32,7 @@ export * from "./viewport/Prancheta2D";
 export * from "./viewport/EntradaCoordenada";
 export * from "./graficos/escalas";
 export * from "./graficos/GraficoXY";
+export * from "./graficos/GraficoCombo";
 export * from "./graficos/DiagramaBarra";
 export * from "./graficos/PerfilLongitudinal";
 export * from "./graficos/Gantt";

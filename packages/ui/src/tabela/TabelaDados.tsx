@@ -175,6 +175,8 @@ export function TabelaDados<T extends { id: string | number }>({
   aoEditarLinha,
   aoExportarCSV,
   alturaLinha = 32,
+  reordenavel = false,
+  onReordenarColunas,
 }: {
   colunas: ColunaTabela<T>[];
   linhas: T[];
@@ -194,8 +196,24 @@ export function TabelaDados<T extends { id: string | number }>({
   aoExportarCSV?: (csv: string) => void;
   /** Altura fixa da linha para a janela de renderização (acima de 500 linhas). */
   alturaLinha?: number;
+  /** Habilita drag-and-drop para reordenar colunas pelo cabeçalho. */
+  reordenavel?: boolean;
+  /** Notifica nova ordem de IDs de colunas após drag-and-drop. */
+  onReordenarColunas?: (ids: string[]) => void;
 }) {
   const [ordem, setOrdem] = useState<{ col: string; asc: boolean } | null>(null);
+  const [colArrastando, setColArrastando] = useState<string | null>(null);
+  const [colSobre, setColSobre] = useState<string | null>(null);
+  const [ordemColunas, setOrdemColunas] = useState<string[] | null>(null);
+  const colunasVisiveis = useMemo(() => {
+    if (!ordemColunas || !reordenavel) return colunas;
+    const mapa = new Map<string, ColunaTabela<T>>(colunas.map((c) => [String(c.id), c]));
+    const ordenadas = ordemColunas.map((id) => mapa.get(id)).filter((c): c is ColunaTabela<T> => Boolean(c));
+    for (const c of colunas) {
+      if (!ordemColunas.includes(String(c.id))) ordenadas.push(c);
+    }
+    return ordenadas;
+  }, [colunas, ordemColunas, reordenavel]);
   const [filtro, setFiltro] = useState("");
   const [editando, setEditando] = useState<{ l: number; c: number } | null>(null);
   const [edicaoAtiva, setEdicaoAtiva] = useState<{ linha: T["id"]; coluna: string } | null>(null);
@@ -325,12 +343,37 @@ export function TabelaDados<T extends { id: string | number }>({
         <table role="grid" className="w-full border-collapse text-[12px]">
           <thead className="sticky top-0 z-10 bg-painel-2">
             <tr>
-              {colunas.map((c, ci) => (
+              {colunasVisiveis.map((c, ci) => (
                 <th
                   key={c.id}
                   style={{ width: c.largura }}
+                  draggable={reordenavel}
+                  onDragStart={reordenavel ? (e) => {
+                    e.dataTransfer?.setData("text/plain", c.id);
+                    setColArrastando(c.id);
+                  } : undefined}
+                  onDragOver={reordenavel ? (e) => {
+                    if (!colArrastando || colArrastando === c.id) return;
+                    e.preventDefault();
+                    setColSobre(c.id);
+                  } : undefined}
+                  onDrop={reordenavel ? (e) => {
+                    e.preventDefault();
+                    const origem = colArrastando || e.dataTransfer?.getData("text/plain") || "";
+                    setColArrastando(null);
+                    setColSobre(null);
+                    if (!origem || origem === c.id) return;
+                    const base = colunasVisiveis.map((x) => x.id);
+                    const sem = base.filter((id) => id !== origem);
+                    const idx = sem.indexOf(c.id);
+                    if (idx < 0) return;
+                    const prox = [...sem.slice(0, idx), origem, ...sem.slice(idx)];
+                    setOrdemColunas(prox);
+                    onReordenarColunas?.(prox);
+                  } : undefined}
+                  onDragEnd={reordenavel ? () => { setColArrastando(null); setColSobre(null); } : undefined}
                   aria-sort={ordem?.col === c.id ? (ordem.asc ? "ascending" : "descending") : undefined}
-                  className={`cursor-pointer select-none border-b border-r border-linha px-2 py-1 font-semibold text-texto-2 hover:text-texto ${c.tipo === "numero" ? "text-right" : "text-left"} ${ci === 0 ? "sticky left-0 z-20 bg-painel-2" : ""}`}
+                  className={`cursor-pointer select-none border-b border-r border-linha px-2 py-1 font-semibold text-texto-2 hover:text-texto ${c.tipo === "numero" ? "text-right" : "text-left"} ${ci === 0 ? "sticky left-0 z-20 bg-painel-2" : ""} ${colSobre === c.id ? "ring-2 ring-inset ring-acento" : ""}`}
                   onClick={() => setOrdem((o) => (o?.col === c.id ? (o.asc ? { col: c.id, asc: false } : null) : { col: c.id, asc: true }))}
                 >
                   {c.titulo}
@@ -387,7 +430,7 @@ export function TabelaDados<T extends { id: string | number }>({
                   }
                   className={`${destaque?.(item.linha) ? cores[destaque!(item.linha)!] : ""} ${selecaoEfetiva === item.linha.id ? "!bg-acento-suave" : "hover:bg-painel-2"}`}
                 >
-                  {colunas.map((c, ci) => {
+                  {colunasVisiveis.map((c, ci) => {
                     const l = item.linha;
                     const v = l[c.id];
                     const ed = editando?.l === item.indice && editando.c === ci;

@@ -85,6 +85,34 @@ export function DiagramaNos({
   const v = vista ?? { x: 20, y: 20, k: ajuste };
   const arr = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
   const porId = new Map(nos.map((n) => [n.id, n]));
+  const cadeiaAtiva = useMemo(() => {
+    if (!selecionado) return null;
+    const set = new Set<string>([selecionado]);
+    // Upstream (predecessoras) e downstream (sucessoras)
+    let mudou = true;
+    while (mudou) {
+      mudou = false;
+      for (const [a, b] of arestas) {
+        if (set.has(b) && !set.has(a)) {
+          set.add(a);
+          mudou = true;
+        }
+      }
+    }
+    const down = new Set<string>([selecionado]);
+    mudou = true;
+    while (mudou) {
+      mudou = false;
+      for (const [a, b] of arestas) {
+        if (down.has(a) && !down.has(b)) {
+          down.add(b);
+          mudou = true;
+        }
+      }
+    }
+    for (const id of down) set.add(id);
+    return set;
+  }, [selecionado, arestas]);
   const svgRef = useRef<SVGSVGElement>(null);
   useRoda(svgRef, (e, el) => {
     e.preventDefault();
@@ -123,6 +151,7 @@ export function DiagramaNos({
             const pb = pos.get(b);
             if (!pa || !pb) return null;
             const crit = porId.get(a)?.destaque === "critico" && porId.get(b)?.destaque === "critico";
+            const naCadeia = !cadeiaAtiva || (cadeiaAtiva.has(a) && cadeiaAtiva.has(b));
             const x1 = pa.x + LW;
             const y1 = pa.y + LH / 2;
             const x2 = pb.x;
@@ -130,7 +159,7 @@ export function DiagramaNos({
             const xm = x1 + (x2 - x1) / 2;
             const cor = crit ? "var(--cr-erro)" : "var(--cr-texto-3)";
             return (
-              <g key={`${a}>${b}`}>
+              <g key={`${a}>${b}`} opacity={naCadeia ? 1 : 0.2}>
                 <path d={`M${x1} ${y1}H${xm}V${y2}H${x2 - 2}`} fill="none" stroke={cor} strokeWidth={crit ? 1.8 : 1.2} />
                 <path d={`M${x2 - 7} ${y2 - 4}L${x2} ${y2}L${x2 - 7} ${y2 + 4}Z`} fill={cor} />
               </g>
@@ -139,9 +168,10 @@ export function DiagramaNos({
           {nos.map((n) => {
             const p = pos.get(n.id)!;
             const sel = selecionado === n.id;
+            const naCadeia = !cadeiaAtiva || cadeiaAtiva.has(n.id);
             const borda = n.destaque === "critico" ? "var(--cr-erro)" : n.destaque === "alerta" ? "var(--cr-alerta)" : "var(--cr-linha-forte)";
             return (
-              <g key={n.id} data-no={n.id} transform={`translate(${p.x} ${p.y})`} className="cursor-pointer" onClick={() => onSelecionar?.(n.id)}>
+              <g key={n.id} data-no={n.id} transform={`translate(${p.x} ${p.y})`} opacity={naCadeia ? 1 : 0.3} className="cursor-pointer" onClick={() => onSelecionar?.(n.id)}>
                 <rect width={LW} height={LH} fill="var(--cr-painel)" stroke={sel ? "var(--cr-acento)" : borda} strokeWidth={sel ? 2.5 : n.destaque ? 1.8 : 1} />
                 <rect width={LW} height={18} fill={n.destaque === "critico" ? "var(--cr-erro-suave)" : "var(--cr-painel-2)"} />
                 <text x={6} y={13} className="fill-texto text-[11px] font-semibold">
@@ -158,6 +188,12 @@ export function DiagramaNos({
         </g>
       </svg>
       <div className="pointer-events-none absolute bottom-1 left-2 text-[10px] text-texto-3">Roda = zoom · arrastar = mover · duplo clique = enquadrar</div>
+      <div className="absolute right-2 top-2 flex items-center gap-1 rounded border border-linha bg-painel/95 p-0.5 text-[10.5px] shadow-xs">
+        <button type="button" onClick={() => setVista({ ...v, k: Math.max(0.25, v.k / 1.2) })} className="h-5 w-5 rounded hover:bg-painel-2 text-texto" title="Reduzir zoom">−</button>
+        <span className="px-1 font-mono text-texto-2">{Math.round(v.k * 100)}%</span>
+        <button type="button" onClick={() => setVista({ ...v, k: Math.min(3, v.k * 1.2) })} className="h-5 w-5 rounded hover:bg-painel-2 text-texto" title="Aumentar zoom">+</button>
+        <button type="button" onClick={() => setVista(null)} className="h-5 rounded px-1.5 hover:bg-painel-2 text-texto-2 hover:text-texto" title="Enquadrar tudo">Enquadrar</button>
+      </div>
     </div>
   );
 }

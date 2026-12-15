@@ -83,3 +83,88 @@ export function IndicadorCalculo({
     </div>
   );
 }
+
+export type TamanhoSpinner = "sm" | "md" | "lg";
+
+const DIM_SPINNER: Record<TamanhoSpinner, { box: string; stroke: number }> = {
+  sm: { box: "h-4 w-4", stroke: 2.5 },
+  md: { box: "h-6 w-6", stroke: 2.5 },
+  lg: { box: "h-9 w-9", stroke: 2.5 },
+};
+
+/**
+ * Spinner animado acessível do `@craft/ui`.
+ * Usa tokens `--cr-linha` (trilha) e `--cr-acento` (arco ativo) e respeita
+ * `prefers-reduced-motion` via `motion-safe:animate-spin`.
+ */
+export function Spinner({
+  tamanho = "md",
+  rotulo = "Carregando…",
+  className = "",
+}: {
+  tamanho?: TamanhoSpinner;
+  rotulo?: string;
+  className?: string;
+}) {
+  const dim = DIM_SPINNER[tamanho];
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      aria-label={rotulo}
+      className={`inline-flex items-center justify-center ${className}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className={`${dim.box} motion-safe:animate-spin text-[var(--cr-acento)]`}
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          stroke="var(--cr-linha-forte)"
+          strokeWidth={dim.stroke}
+          strokeOpacity="0.45"
+        />
+        <path
+          d="M12 3a9 9 0 0 1 9 9"
+          stroke="currentColor"
+          strokeWidth={dim.stroke}
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * Tela de carregamento centralizada sem detalhes técnicos (sem URLs/rotas HTTP).
+ * Substitui estados estáticos de espera em shells de editor e dashboards.
+ */
+export function TelaCarregamento({
+  titulo = "Carregando…",
+  subtitulo,
+  tamanho = "lg",
+}: {
+  titulo?: string;
+  subtitulo?: string;
+  tamanho?: TamanhoSpinner;
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[260px] h-full w-full flex-col items-center justify-center gap-3 bg-[var(--cr-fundo)] px-4 text-center"
+    >
+      <Spinner tamanho={tamanho} rotulo={titulo} />
+      <div className="space-y-1">
+        <p className="text-[13px] font-medium text-[var(--cr-texto)]">{titulo}</p>
+        {subtitulo && (
+          <p className="text-[12px] text-[var(--cr-texto-2)]">{subtitulo}</p>
+        )}
+      </div>
+    </div>
+  );
+}
