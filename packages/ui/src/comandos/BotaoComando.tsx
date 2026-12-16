@@ -42,6 +42,7 @@ export function BotaoComando({
     <button
       type="button"
       data-comando={id}
+      data-testid={c.testid}
       title={titulo}
       aria-label={c.rotulo}
       aria-pressed={c.ativo ?? undefined}

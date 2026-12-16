@@ -13,6 +13,7 @@ import type { NomeIcone } from "../base/icones";
 
 export interface Comando {
   id: string;
+  testid?: string;
   rotulo: string;
   icone?: NomeIcone;
   /** Ex.: "Ctrl+Z", "Shift+B", "Del", "F5", "B". */

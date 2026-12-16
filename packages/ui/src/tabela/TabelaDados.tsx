@@ -34,6 +34,7 @@ export function TabelaDados<T extends { id: string | number }>({
   selecionada,
   onSelecionar,
   altura = 320,
+  "data-testid": dataTestId,
 }: {
   colunas: ColunaTabela<T>[];
   linhas: T[];
@@ -43,6 +44,7 @@ export function TabelaDados<T extends { id: string | number }>({
   selecionada?: T["id"] | null;
   onSelecionar?: (id: T["id"]) => void;
   altura?: number;
+  "data-testid"?: string;
 }) {
   const [ordem, setOrdem] = useState<{ col: string; asc: boolean } | null>(null);
   const [filtro, setFiltro] = useState("");
@@ -82,7 +84,7 @@ export function TabelaDados<T extends { id: string | number }>({
   }
 
   return (
-    <div className="flex flex-col border border-linha bg-painel">
+    <div data-testid={dataTestId} className="flex flex-col border border-linha bg-painel">
       <div className="flex items-center gap-2 border-b border-linha px-2 py-1">
         <Icone nome="buscar" tamanho={14} className="text-texto-3" />
         <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Filtrar linhas…" className="h-6 flex-1 bg-transparent text-[12px] outline-none" />

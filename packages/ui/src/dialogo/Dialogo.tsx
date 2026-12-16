@@ -32,6 +32,7 @@ export interface DialogoProps {
   modal?: boolean;
   /** Chave para lembrar posição (diálogos não modais). */
   id?: string;
+  "data-testid"?: string;
   /** Botões extras à esquerda do rodapé (ex.: "Padrões"). */
   rodapeEsquerda?: ReactNode;
   confirmarDesabilitado?: boolean;
@@ -43,6 +44,10 @@ export interface DialogoProps {
 }
 
 const LARGURAS = { p: 360, m: 520, g: 760 };
+
+export function podeFecharDialogoComEsc(e: Pick<KeyboardEvent, "defaultPrevented">): boolean {
+  return !e.defaultPrevented;
+}
 
 export function Dialogo({
   aberto,
@@ -57,6 +62,7 @@ export function Dialogo({
   largura = "m",
   modal = true,
   id,
+  "data-testid": dataTestId,
   rodapeEsquerda,
   confirmarDesabilitado,
   perigo,
@@ -84,6 +90,7 @@ export function Dialogo({
 
   function tecla(e: React.KeyboardEvent) {
     if (e.key === "Escape") {
+      if (!podeFecharDialogoComEsc(e)) return;
       e.stopPropagation();
       onFechar();
     }
@@ -132,6 +139,7 @@ export function Dialogo({
     <form
       ref={caixa}
       role="dialog"
+      data-testid={dataTestId}
       aria-modal={modal}
       aria-labelledby={idTitulo}
       onSubmit={enviar}
