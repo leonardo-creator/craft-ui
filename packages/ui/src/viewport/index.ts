@@ -6,3 +6,4 @@ export * from "./ViewCube";
 export * from "./GizmoEdicao3D";
 export * from "./primitivas3d/tipos";
 export * from "./primitivas3d/hidraulica";
+export * from "./primitivas3d/saneamento";
