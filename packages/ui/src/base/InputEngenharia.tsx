@@ -46,6 +46,23 @@ function converterParaCampo(r: ResultadoEngenharia, campo?: UnidadeComprimento):
   return (r.valor * fator) / FATOR_PARA_M[campo];
 }
 
+export interface EventoTeclaEsc {
+  preventDefault(): void;
+  stopPropagation(): void;
+}
+
+export function tratarEscEdicao(
+  evento: EventoTeclaEsc,
+  estado: { texto: string; valorOriginal: string; erro: string | null },
+): boolean {
+  const editado = estado.texto !== estado.valorOriginal || estado.erro !== null;
+  if (editado) {
+    evento.preventDefault();
+    evento.stopPropagation();
+  }
+  return editado;
+}
+
 export function InputEngenharia({
   valor,
   onChange,
@@ -154,11 +171,7 @@ export function InputEngenharia({
             } else if (e.key === "Escape") {
               // 1º Esc desfaz a edição do campo; se não havia edição, o Esc
               // sobe (o diálogo fecha). Assim Esc nunca "morre" no campo.
-              const editado = texto !== valorOriginal || erro != null;
-              if (editado || onCancelar) {
-                e.preventDefault();
-                e.stopPropagation();
-              }
+              tratarEscEdicao(e, { texto, valorOriginal, erro });
               setTexto(valorOriginal);
               setErro(null);
               commitado.current = true;

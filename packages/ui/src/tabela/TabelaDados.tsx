@@ -177,6 +177,7 @@ export function TabelaDados<T extends { id: string | number }>({
   alturaLinha = 32,
   reordenavel = false,
   onReordenarColunas,
+  "data-testid": dataTestId,
 }: {
   colunas: ColunaTabela<T>[];
   linhas: T[];
@@ -200,6 +201,7 @@ export function TabelaDados<T extends { id: string | number }>({
   reordenavel?: boolean;
   /** Notifica nova ordem de IDs de colunas após drag-and-drop. */
   onReordenarColunas?: (ids: string[]) => void;
+  "data-testid"?: string;
 }) {
   const [ordem, setOrdem] = useState<{ col: string; asc: boolean } | null>(null);
   const [colArrastando, setColArrastando] = useState<string | null>(null);
@@ -316,7 +318,7 @@ export function TabelaDados<T extends { id: string | number }>({
   }
 
   return (
-    <div className="flex flex-col border border-linha bg-painel">
+    <div data-testid={dataTestId} className="flex flex-col border border-linha bg-painel">
       <div className="flex items-center gap-2 border-b border-linha px-2 py-1">
         <Icone nome="buscar" tamanho={14} className="text-texto-3" />
         <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Filtrar linhas…" className="h-6 flex-1 bg-transparent text-[12px] outline-none" />

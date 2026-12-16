@@ -3,6 +3,7 @@
 // @craft/ui — componentes compartilhados das 7 frentes.
 // 3D (three/R3F) fica em "@craft/ui/viewport".
 export * from "./base/icones";
+export * from "./base/temas";
 export * from "./base/parseEngenharia";
 export * from "./base/InputEngenharia";
 export * from "./base/Campos";
@@ -29,6 +30,23 @@ export * from "./tabela/GradeTarefas";
 export * from "./viewport/geometria";
 export * from "./viewport/modelo";
 export * from "./viewport/Prancheta2D";
+export * from "./viewport/indiceEspacial";
+export {
+  bboxDePontos,
+  paraMundo,
+  paraTela,
+  type BBox2D,
+  type CamadaFantasma,
+  type CamadaUnderlay,
+  type EstadoRender2D,
+  type Ponto2D as Ponto2DCanvas,
+  type Renderer2D,
+  type SnapResultado2D,
+  type TipoSnap2D,
+  type Vista2D,
+} from "./viewport/renderers2d/tipos";
+export * from "./viewport/renderers2d/hidraulica";
+export * from "./viewport/Canvas2DInfinito";
 export * from "./viewport/EntradaCoordenada";
 export * from "./viewport/cadInput";
 export * from "./graficos/escalas";
@@ -40,3 +58,12 @@ export * from "./graficos/Gantt";
 export * from "./graficos/Cronograma";
 export * from "./graficos/DiagramaNos";
 export * from "./graficos/Sparkline";
+// peças de aplicação web (mapeadas nos apps com deploy na Vercel)
+export * from "./web/logica";
+export * from "./web/Retorno";
+export * from "./web/Listas";
+export * from "./web/Indicador";
+export * from "./web/Acesso";
+export * from "./web/EnvioArquivo";
+export * from "./web/Fluxos";
+export * from "./web/CartaoQuestao";

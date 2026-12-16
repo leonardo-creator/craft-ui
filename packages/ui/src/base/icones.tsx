@@ -111,6 +111,15 @@ export const ICONES = {
   sair: "M11 4H5v16h6M21 12H11M15 8l4 4-4 4",
   nuvem: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z",
   projetos: "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  olho: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+  olhoFechado: "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6",
+  enviar: "M12 15V3M7 8l5-5 5 5M4 20h16",
+  arquivo: "M6 3h9l4 4v14H6zM15 3v4h4",
+  voltar: "M19 12H5M11 6l-6 6 6 6",
+  relogio: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
+  cadeado: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
+  usuario: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0",
+  upload: "M12 15V3M7 8l5-5 5 5M4 20h16",
 } as const;
 
 export type NomeIcone = keyof typeof ICONES;

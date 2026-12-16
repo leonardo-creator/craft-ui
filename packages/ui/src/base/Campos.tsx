@@ -21,7 +21,7 @@ export function Campo({
 }) {
   const id = useId();
   return (
-    <div className="grid grid-cols-[minmax(120px,40%)_1fr] items-start gap-x-3 gap-y-0.5 py-1">
+    <div className="grid grid-cols-[minmax(120px,40%)_minmax(0,1fr)] items-start gap-x-3 gap-y-0.5 py-1">
       <label htmlFor={id} className="pt-1 text-[12px] text-texto-2">
         {rotulo}
         {norma && <span className="ml-1 font-mono text-[10px] text-texto-3">{norma}</span>}
@@ -46,11 +46,13 @@ export function GrupoCampos({ titulo, children }: { titulo: string; children: Re
 export function Selecao({
   opcoes,
   className = "",
+  "data-testid": dataTestId,
   ...resto
-}: SelectHTMLAttributes<HTMLSelectElement> & { opcoes: { valor: string; rotulo: string }[] }) {
+}: SelectHTMLAttributes<HTMLSelectElement> & { opcoes: { valor: string; rotulo: string }[]; "data-testid"?: string }) {
   return (
     <select
       {...resto}
+      data-testid={dataTestId}
       className={`h-7 w-full border border-linha-forte bg-painel px-1.5 text-[12px] text-texto outline-none hover:border-texto-3 focus:border-acento ${className}`}
     >
       {opcoes.map((o) => (
@@ -66,16 +68,19 @@ export function Alternar({
   marcado,
   onChange,
   rotulo,
+  "data-testid": dataTestId,
 }: {
   marcado: boolean;
   onChange: (v: boolean) => void;
   rotulo?: ReactNode;
+  "data-testid"?: string;
 }) {
   return (
     <label className="inline-flex cursor-pointer select-none items-center gap-2 text-[12px] text-texto">
       <button
         type="button"
         role="switch"
+        data-testid={dataTestId}
         aria-checked={marcado}
         onClick={() => onChange(!marcado)}
         className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${marcado ? "bg-acento" : "bg-linha-forte"}`}
@@ -92,12 +97,14 @@ export function Segmentado<T extends string>({
   opcoes,
   onChange,
   rotulo,
+  "data-testid": dataTestId,
 }: {
   valor: T;
   opcoes: { valor: T; rotulo: ReactNode; titulo?: string }[];
   onChange: (v: T) => void;
   /** aria-label do grupo (U11). */
   rotulo?: string;
+  "data-testid"?: string;
 }) {
   const grupo = useRef<HTMLDivElement>(null);
   // ←/→ trocam a opção, como num radiogroup nativo (U11)
@@ -110,7 +117,7 @@ export function Segmentado<T extends string>({
     setTimeout(() => grupo.current?.querySelector<HTMLElement>("[aria-checked='true']")?.focus(), 0);
   }
   return (
-    <div ref={grupo} role="radiogroup" aria-label={rotulo} onKeyDown={tecla} className="inline-flex border border-linha-forte bg-painel">
+    <div ref={grupo} role="radiogroup" aria-label={rotulo} data-testid={dataTestId} onKeyDown={tecla} className="inline-flex border border-linha-forte bg-painel">
       {opcoes.map((o) => (
         <button
           key={o.valor}
@@ -138,8 +145,9 @@ export function Botao({
   icone,
   children,
   className = "",
+  "data-testid": dataTestId,
   ...resto
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: VarianteBotao; icone?: NomeIcone }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: VarianteBotao; icone?: NomeIcone; "data-testid"?: string }) {
   const cores: Record<VarianteBotao, string> = {
     primario: "bg-acento text-white border-acento hover:brightness-110",
     secundario: "bg-painel text-texto border-linha-forte hover:bg-acento-suave hover:border-acento-borda",
@@ -150,6 +158,7 @@ export function Botao({
     <button
       type="button"
       {...resto}
+      data-testid={dataTestId}
       className={`inline-flex h-7 items-center gap-1.5 border px-3 text-[12px] disabled:cursor-not-allowed disabled:opacity-45 ${cores[variante]} ${className}`}
     >
       {icone && <Icone nome={icone} tamanho={15} />}

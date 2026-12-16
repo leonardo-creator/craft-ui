@@ -1,3 +1,65 @@
 @import "tailwindcss";
 @import "@craft/ui/styles.css";
 @source "./";
+
+/*
+ * Moldura da vitrine (só deste app — os tokens --cr-* da biblioteca não mudam).
+ * Papel milimetrado nos palcos de demonstração e tipografia Inter + JetBrains Mono.
+ */
+@theme {
+  --font-titulo: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+.titulo-vitrine {
+  font-family: var(--font-titulo);
+  letter-spacing: -0.03em;
+  font-feature-settings: "cv11" 1;
+}
+
+/* papel milimetrado: linha fina a cada 8px, forte a cada 40px */
+.papel {
+  --pf: color-mix(in srgb, var(--cr-grade-fina) 30%, transparent);
+  --pg: color-mix(in srgb, var(--cr-grade-forte) 26%, transparent);
+  background-color: var(--cr-area);
+  background-image:
+    linear-gradient(var(--pg) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pg) 1px, transparent 1px),
+    linear-gradient(var(--pf) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pf) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  background-position: -1px -1px;
+}
+
+.gaveta {
+  transition: transform 160ms ease;
+}
+
+@media (max-width: 767px) {
+  .palco-workbench [data-craft-ribbon] > div:first-child {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .palco-workbench [data-craft-ribbon] > div:first-child > button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .palco-3d .pointer-events-auto.absolute:not(.flex-col) {
+    flex-wrap: wrap;
+    max-width: calc(100% - 16px);
+  }
+
+  .palco-3d .top-12 {
+    top: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gaveta {
+    transition: none;
+  }
+}
