@@ -3,24 +3,23 @@
 @source "./";
 
 /*
- * Moldura da galeria (só deste app — os tokens --cr-* da biblioteca não mudam).
- * Ideia: cada componente é uma "prancha" de desenho técnico — papel milimetrado
- * no palco e um carimbo com nome e uso embaixo.
+ * Moldura da vitrine (só deste app — os tokens --cr-* da biblioteca não mudam).
+ * Papel milimetrado nos palcos de demonstração e tipografia Inter + JetBrains Mono.
  */
 @theme {
-  --font-titulo: "Archivo", "Inter", system-ui, sans-serif;
+  --font-titulo: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
-.titulo-galeria {
+.titulo-vitrine {
   font-family: var(--font-titulo);
-  font-stretch: 112%;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
+  font-feature-settings: "cv11" 1;
 }
 
 /* papel milimetrado: linha fina a cada 8px, forte a cada 40px */
 .papel {
-  --pf: color-mix(in srgb, var(--cr-grade-fina) 32%, transparent);
-  --pg: color-mix(in srgb, var(--cr-grade-forte) 30%, transparent);
+  --pf: color-mix(in srgb, var(--cr-grade-fina) 30%, transparent);
+  --pg: color-mix(in srgb, var(--cr-grade-forte) 26%, transparent);
   background-color: var(--cr-area);
   background-image:
     linear-gradient(var(--pg) 1px, transparent 1px),
@@ -31,24 +30,35 @@
   background-position: -1px -1px;
 }
 
-.prancha {
-  transition: border-color 120ms ease, box-shadow 120ms ease;
-}
-.prancha:hover,
-.prancha:focus-visible {
-  border-color: var(--cr-acento);
-  box-shadow: 0 0 0 1px var(--cr-acento);
-}
-.prancha:hover .prancha-titulo {
-  color: var(--cr-acento);
-}
-
 .gaveta {
   transition: transform 160ms ease;
 }
 
+@media (max-width: 767px) {
+  .palco-workbench [data-craft-ribbon] > div:first-child {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .palco-workbench [data-craft-ribbon] > div:first-child > button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .palco-3d .pointer-events-auto.absolute:not(.flex-col) {
+    flex-wrap: wrap;
+    max-width: calc(100% - 16px);
+  }
+
+  .palco-3d .top-12 {
+    top: 5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .prancha,
   .gaveta {
     transition: none;
   }
