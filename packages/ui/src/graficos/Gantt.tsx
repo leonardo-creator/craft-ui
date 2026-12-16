@@ -8,11 +8,15 @@
  *  - setas de dependência (TI) ortogonais; caminho crítico em vermelho;
  *  - marcos (losango), resumos (colchete) com recolher/expandir, linha de base;
  *  - progresso dentro da barra; linha "hoje";
- *  - ARRASTAR a barra move a tarefa, arrastar a borda direita muda a duração
- *    (encaixa em dia inteiro) → onAlterar(id, inicio, duracao).
+ *  - ARRASTAR a barra move a tarefa, arrastar as bordas esquerda/direita muda
+ *    a duração (encaixa em dia inteiro, mínimo 1 dia) → onAlterar(id, inicio, duracao);
+ *  - alças nas bordas (Início/Término) iniciam o drag-to-link: soltar na borda
+ *    de outra tarefa cria a dependência TI/II/TT/IT → onConectar(origem, destino, tipo);
+ *  - máquina de estado pura (criarEstadoInteracaoGantt/reduzirInteracaoGantt)
+ *    com cancelamento limpo em Esc, pointercancel e blur (sem emitir callbacks).
  * Datas são DIAS a partir de `inicio` (ISO): o motor do app continua dono do calendário.
  */
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icone } from "../base/icones";
 import { useRoda } from "../base/useRoda";
 import { dataDoDia, marcasTempo, nivelTempo } from "./escalas";
@@ -56,6 +60,213 @@ export function caminhoCritico(tarefas: Pick<TarefaGantt, "id" | "inicio" | "dur
   return crit;
 }
 
+export type TipoDependenciaGantt = "TI" | "II" | "TT" | "IT";
+
+/** Lado de uma barra: "I" = início (borda esquerda), "T" = término (borda direita). */
+export type LadoGantt = "I" | "T";
+
+export type ModoInteracaoGantt = "mover" | "redimensionar" | "conectar";
+
+export type MotivoCancelamentoGantt = "esc" | "pointercancel" | "blur";
+
+export interface AlvoConexaoGantt {
+  destinoId: string;
+  destinoLado: LadoGantt;
+}
+
+export interface EstadoInteracaoGantt {
+  modo: ModoInteracaoGantt | null;
+  id: string | null;
+  borda: LadoGantt | null;
+  inicioOriginal: number;
+  duracaoOriginal: number;
+  inicio: number;
+  duracao: number;
+  origemId: string | null;
+  origemLado: LadoGantt | null;
+  destinoId: string | null;
+  destinoLado: LadoGantt | null;
+  tipoDependencia: TipoDependenciaGantt | null;
+  ponteiro: { x: number; y: number } | null;
+  x0: number;
+  pxDia: number;
+}
+
+export type EventoInteracaoGantt =
+  | { tipo: "iniciar"; modo: "mover"; id: string; inicio: number; duracao: number; x: number; pxDia: number }
+  | { tipo: "iniciar"; modo: "redimensionar"; id: string; borda: LadoGantt; inicio: number; duracao: number; x: number; pxDia: number }
+  | { tipo: "iniciar"; modo: "conectar"; origemId: string; origemLado: LadoGantt; x: number; y: number }
+  | { tipo: "mover"; x: number; y?: number; alvo?: AlvoConexaoGantt | null }
+  | { tipo: "soltar"; x?: number; y?: number; alvo?: AlvoConexaoGantt | null }
+  | { tipo: "cancelar"; motivo?: MotivoCancelamentoGantt };
+
+export type EfeitoInteracaoGantt =
+  | { tipo: "alterar"; id: string; inicio: number; duracao: number }
+  | { tipo: "conectar"; origemId: string; destinoId: string; tipoDependencia: TipoDependenciaGantt };
+
+export interface ResultadoInteracaoGantt {
+  estado: EstadoInteracaoGantt;
+  efeitos: EfeitoInteracaoGantt[];
+}
+
+export function tipoDependenciaGantt(origemLado: LadoGantt, destinoLado: LadoGantt): TipoDependenciaGantt {
+  return `${origemLado}${destinoLado}` as TipoDependenciaGantt;
+}
+
+export function criarEstadoInteracaoGantt(): EstadoInteracaoGantt {
+  return {
+    modo: null,
+    id: null,
+    borda: null,
+    inicioOriginal: 0,
+    duracaoOriginal: 0,
+    inicio: 0,
+    duracao: 0,
+    origemId: null,
+    origemLado: null,
+    destinoId: null,
+    destinoLado: null,
+    tipoDependencia: null,
+    ponteiro: null,
+    x0: 0,
+    pxDia: 1,
+  };
+}
+
+function geometriaInteracao(estado: EstadoInteracaoGantt, x: number): Pick<EstadoInteracaoGantt, "inicio" | "duracao"> {
+  const px = estado.pxDia > 0 ? estado.pxDia : 1;
+  const dias = Math.round((x - estado.x0) / px);
+  if (estado.modo === "mover") {
+    return { inicio: estado.inicioOriginal + dias, duracao: estado.duracaoOriginal };
+  }
+  if (estado.modo === "redimensionar") {
+    if (estado.borda === "I") {
+      const avanco = Math.min(dias, Math.max(0, estado.duracaoOriginal - 1));
+      return { inicio: estado.inicioOriginal + avanco, duracao: estado.duracaoOriginal - avanco };
+    }
+    return { inicio: estado.inicioOriginal, duracao: Math.max(1, estado.duracaoOriginal + dias) };
+  }
+  return { inicio: estado.inicio, duracao: estado.duracao };
+}
+
+function normalizarAlvoConexao(
+  estado: Pick<EstadoInteracaoGantt, "origemId" | "origemLado">,
+  alvo: AlvoConexaoGantt | null | undefined,
+): Pick<EstadoInteracaoGantt, "destinoId" | "destinoLado" | "tipoDependencia"> {
+  if (!estado.origemId || !estado.origemLado || !alvo || alvo.destinoId === estado.origemId) {
+    return { destinoId: null, destinoLado: null, tipoDependencia: null };
+  }
+  return {
+    destinoId: alvo.destinoId,
+    destinoLado: alvo.destinoLado,
+    tipoDependencia: tipoDependenciaGantt(estado.origemLado, alvo.destinoLado),
+  };
+}
+
+function alvoDoEstado(estado: EstadoInteracaoGantt): AlvoConexaoGantt | null {
+  return estado.destinoId && estado.destinoLado
+    ? { destinoId: estado.destinoId, destinoLado: estado.destinoLado }
+    : null;
+}
+
+export function reduzirInteracaoGantt(
+  estado: EstadoInteracaoGantt,
+  evento: EventoInteracaoGantt,
+): ResultadoInteracaoGantt {
+  if (evento.tipo === "cancelar") {
+    return { estado: criarEstadoInteracaoGantt(), efeitos: [] };
+  }
+
+  if (evento.tipo === "iniciar") {
+    const base = criarEstadoInteracaoGantt();
+    if (evento.modo === "mover") {
+      return {
+        estado: {
+          ...base,
+          modo: "mover",
+          id: evento.id,
+          inicioOriginal: evento.inicio,
+          duracaoOriginal: evento.duracao,
+          inicio: evento.inicio,
+          duracao: evento.duracao,
+          x0: evento.x,
+          pxDia: evento.pxDia,
+        },
+        efeitos: [],
+      };
+    }
+    if (evento.modo === "redimensionar") {
+      return {
+        estado: {
+          ...base,
+          modo: "redimensionar",
+          id: evento.id,
+          borda: evento.borda,
+          inicioOriginal: evento.inicio,
+          duracaoOriginal: evento.duracao,
+          inicio: evento.inicio,
+          duracao: evento.duracao,
+          x0: evento.x,
+          pxDia: evento.pxDia,
+        },
+        efeitos: [],
+      };
+    }
+    return {
+      estado: {
+        ...base,
+        modo: "conectar",
+        origemId: evento.origemId,
+        origemLado: evento.origemLado,
+        ponteiro: { x: evento.x, y: evento.y },
+      },
+      efeitos: [],
+    };
+  }
+
+  if (!estado.modo) {
+    return { estado, efeitos: [] };
+  }
+
+  if (evento.tipo === "mover") {
+    if (estado.modo === "conectar") {
+      const ponteiro = evento.x != null && evento.y != null ? { x: evento.x, y: evento.y } : estado.ponteiro;
+      const alvo = "alvo" in evento ? evento.alvo : alvoDoEstado(estado);
+      return {
+        estado: { ...estado, ponteiro, ...normalizarAlvoConexao(estado, alvo) },
+        efeitos: [],
+      };
+    }
+    if (evento.x == null) {
+      return { estado, efeitos: [] };
+    }
+    return {
+      estado: { ...estado, ...geometriaInteracao(estado, evento.x) },
+      efeitos: [],
+    };
+  }
+
+  if (estado.modo === "conectar") {
+    const alvo = "alvo" in evento ? evento.alvo : alvoDoEstado(estado);
+    const efeitos: EfeitoInteracaoGantt[] = [];
+    if (estado.origemId && estado.origemLado && alvo && alvo.destinoId !== estado.origemId) {
+      efeitos.push({
+        tipo: "conectar",
+        origemId: estado.origemId,
+        destinoId: alvo.destinoId,
+        tipoDependencia: tipoDependenciaGantt(estado.origemLado, alvo.destinoLado),
+      });
+    }
+    return { estado: criarEstadoInteracaoGantt(), efeitos };
+  }
+
+  const final = evento.x != null ? { ...estado, ...geometriaInteracao(estado, evento.x) } : estado;
+  const efeitos: EfeitoInteracaoGantt[] = [];
+  if (estado.id && (final.inicio !== estado.inicioOriginal || final.duracao !== estado.duracaoOriginal)) {
+    efeitos.push({ tipo: "alterar", id: estado.id, inicio: final.inicio, duracao: final.duracao });
+  }
+  return { estado: criarEstadoInteracaoGantt(), efeitos };
+}
 
 export function Gantt({
   inicio,
@@ -64,6 +275,8 @@ export function Gantt({
   selecionada,
   onSelecionar,
   onAlterar,
+  onConectar,
+  onDesconectar,
   altura = 360,
   alturaLinha = 26,
   mostrarCritico = true,
@@ -75,6 +288,8 @@ export function Gantt({
   selecionada?: string | null;
   onSelecionar?: (id: string) => void;
   onAlterar?: (id: string, inicio: number, duracao: number) => void;
+  onConectar?: (origemId: string, destinoId: string, tipo: TipoDependenciaGantt) => void;
+  onDesconectar?: (origemId: string, destinoId: string) => void;
   altura?: number;
   /** Altura de linha — a MESMA da GradeTarefas (L04/TB-01). */
   alturaLinha?: number;
@@ -84,9 +299,22 @@ export function Gantt({
   const ALT = alturaLinha; // mesma altura da GradeTarefas ao lado (TB-01)
   const [pxDia, setPxDia] = useState(14);
   const [recolhidos, setRecolhidos] = useState<Set<string>>(new Set());
-  const [arrasto, setArrasto] = useState<{ id: string; modo: "mover" | "duracao"; x0: number; ini: number; dur: number; atual: { ini: number; dur: number } } | null>(null);
+  const [interacao, setInteracao] = useState<EstadoInteracaoGantt>(criarEstadoInteracaoGantt);
+  const interacaoRef = useRef(interacao);
   const rolagem = useRef<HTMLDivElement>(null);
-  const arrastoRef = useRef<typeof arrasto>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const limparOuvintesRef = useRef<(() => void) | null>(null);
+  const callbacksRef = useRef({ onAlterar, onConectar });
+  callbacksRef.current = { onAlterar, onConectar };
+
+  useEffect(
+    () => () => {
+      limparOuvintesRef.current?.();
+      limparOuvintesRef.current = null;
+    },
+    [],
+  );
+
 
   const criticas = useMemo(() => (mostrarCritico ? caminhoCritico(tarefas.filter((t) => !t.resumo)) : new Set<string>()), [tarefas, mostrarCritico]);
 
@@ -104,7 +332,10 @@ export function Gantt({
     return out;
   }, [tarefas, recolhidos]);
 
-  const geo = (t: TarefaGantt) => (arrasto?.id === t.id ? { ini: arrasto.atual.ini, dur: arrasto.atual.dur } : { ini: t.inicio, dur: t.duracao });
+  const geo = (t: TarefaGantt) =>
+    interacao.id === t.id && (interacao.modo === "mover" || interacao.modo === "redimensionar")
+      ? { ini: interacao.inicio, dur: interacao.duracao }
+      : { ini: t.inicio, dur: t.duracao };
   const fimProj = Math.max(...tarefas.map((t) => t.inicio + t.duracao), hoje ?? 0) + 7;
   const iniProj = Math.min(0, ...tarefas.map((t) => t.inicio)) - 3;
   const X = (d: number) => (d - iniProj) * pxDia;
@@ -114,40 +345,122 @@ export function Gantt({
   const meses = marcasTempo(inicio, iniProj, fimProj, "mes");
   const linha = new Map(visiveis.map((t, i) => [t.id, i]));
 
-  function iniciarArrasto(e: React.PointerEvent, t: TarefaGantt, modo: "mover" | "duracao") {
-    if (!onAlterar || t.resumo) return;
+  function despachar(evento: EventoInteracaoGantt) {
+    const { estado, efeitos } = reduzirInteracaoGantt(interacaoRef.current, evento);
+    interacaoRef.current = estado;
+    setInteracao(estado);
+    for (const efeito of efeitos) {
+      if (efeito.tipo === "alterar") callbacksRef.current.onAlterar?.(efeito.id, efeito.inicio, efeito.duracao);
+      else callbacksRef.current.onConectar?.(efeito.origemId, efeito.destinoId, efeito.tipoDependencia);
+    }
+  }
+
+  function encerrarOuvintes() {
+    const limpar = limparOuvintesRef.current;
+    limparOuvintesRef.current = null;
+    limpar?.();
+  }
+
+  function cancelarInteracao(motivo: MotivoCancelamentoGantt) {
+    encerrarOuvintes();
+    despachar({ tipo: "cancelar", motivo });
+  }
+
+  function pontoLocal(e: { clientX: number; clientY: number }) {
+    const r = svgRef.current?.getBoundingClientRect();
+    return r ? { x: e.clientX - r.left, y: e.clientY - r.top } : { x: e.clientX, y: e.clientY };
+  }
+
+  function alvoSobPonteiro(clientX: number, clientY: number, origemId: string): AlvoConexaoGantt | null {
+    const r = svgRef.current?.getBoundingClientRect();
+    const x = clientX - (r?.left ?? 0);
+    const y = clientY - (r?.top ?? 0);
+    let melhor: { alvo: AlvoConexaoGantt; distancia: number } | null = null;
+    for (let i = 0; i < visiveis.length; i++) {
+      const t = visiveis[i];
+      if (t.id === origemId || t.resumo || t.marco) continue;
+      const centroY = 42 + i * ALT + ALT / 2;
+      const dy = Math.abs(y - centroY);
+      if (dy > ALT / 2 + 2) continue;
+      for (const lado of ["I", "T"] as const) {
+        const bx = X(lado === "I" ? t.inicio : t.inicio + t.duracao);
+        const dx = Math.abs(x - bx);
+        if (dx > 16) continue;
+        const distancia = dx * dx + dy * dy;
+        if (!melhor || distancia < melhor.distancia) {
+          melhor = { alvo: { destinoId: t.id, destinoLado: lado }, distancia };
+        }
+      }
+    }
+    return melhor ? melhor.alvo : null;
+  }
+
+  function instalarOuvintes() {
+    const aoMover = (ev: PointerEvent) => {
+      const atual = interacaoRef.current;
+      if (atual.modo === "conectar") {
+        const p = pontoLocal(ev);
+        const alvo = atual.origemId ? alvoSobPonteiro(ev.clientX, ev.clientY, atual.origemId) : null;
+        despachar({ tipo: "mover", x: p.x, y: p.y, alvo });
+      } else if (atual.modo) {
+        despachar({ tipo: "mover", x: ev.clientX });
+      }
+    };
+    const aoSoltar = (ev: PointerEvent) => {
+      const atual = interacaoRef.current;
+      encerrarOuvintes();
+      if (atual.modo === "conectar") {
+        const p = pontoLocal(ev);
+        const alvo = atual.origemId ? alvoSobPonteiro(ev.clientX, ev.clientY, atual.origemId) : null;
+        despachar({ tipo: "soltar", x: p.x, y: p.y, alvo });
+      } else {
+        despachar({ tipo: "soltar", x: ev.clientX });
+      }
+    };
+    const aoCancelar = () => cancelarInteracao("pointercancel");
+    const aoTecla = (ev: KeyboardEvent) => {
+      if (ev.key !== "Escape") return;
+      ev.preventDefault();
+      cancelarInteracao("esc");
+    };
+    const aoPerderFoco = () => cancelarInteracao("blur");
+    window.addEventListener("pointermove", aoMover);
+    window.addEventListener("pointerup", aoSoltar);
+    window.addEventListener("pointercancel", aoCancelar);
+    window.addEventListener("keydown", aoTecla);
+    window.addEventListener("blur", aoPerderFoco);
+    limparOuvintesRef.current = () => {
+      window.removeEventListener("pointermove", aoMover);
+      window.removeEventListener("pointerup", aoSoltar);
+      window.removeEventListener("pointercancel", aoCancelar);
+      window.removeEventListener("keydown", aoTecla);
+      window.removeEventListener("blur", aoPerderFoco);
+    };
+  }
+
+  function iniciarArrasto(e: React.PointerEvent, t: TarefaGantt, modo: "mover" | "redimensionar", borda: LadoGantt = "T") {
+    if (!onAlterar || t.resumo || t.marco) return;
     e.stopPropagation();
     e.preventDefault();
-    const a = { id: t.id, modo, x0: e.clientX, ini: t.inicio, dur: t.duracao, atual: { ini: t.inicio, dur: t.duracao } };
-    arrastoRef.current = a;
-    setArrasto(a);
-    // Ouve na janela (não depende de captura no <rect> SVG nem do mouse ficar sobre a barra).
-    const mover = (ev: PointerEvent) => moverArrasto(ev);
-    const soltar = (ev: PointerEvent) => {
-      window.removeEventListener("pointermove", mover);
-      window.removeEventListener("pointerup", soltar);
-      soltarArrasto(ev);
-    };
-    window.addEventListener("pointermove", mover);
-    window.addEventListener("pointerup", soltar);
+    encerrarOuvintes();
+    despachar(
+      modo === "mover"
+        ? { tipo: "iniciar", modo, id: t.id, inicio: t.inicio, duracao: t.duracao, x: e.clientX, pxDia }
+        : { tipo: "iniciar", modo, id: t.id, borda, inicio: t.inicio, duracao: t.duracao, x: e.clientX, pxDia },
+    );
+    instalarOuvintes();
   }
-  // O arrasto vive num ref (sempre atual) e o estado só redesenha: num arrasto
-  // rápido o pointerup chega antes do re-render e leria a posição antiga.
-  function moverArrasto(e: { clientX: number }) {
-    const a = arrastoRef.current;
-    if (!a) return;
-    const dd = Math.round((e.clientX - a.x0) / pxDia);
-    const n = { ...a, atual: a.modo === "mover" ? { ini: a.ini + dd, dur: a.dur } : { ini: a.ini, dur: Math.max(1, a.dur + dd) } };
-    arrastoRef.current = n;
-    setArrasto(n);
+
+  function iniciarConexao(e: React.PointerEvent, t: TarefaGantt, lado: LadoGantt) {
+    if (!onConectar || t.resumo || t.marco) return;
+    e.stopPropagation();
+    e.preventDefault();
+    encerrarOuvintes();
+    const p = pontoLocal(e);
+    despachar({ tipo: "iniciar", modo: "conectar", origemId: t.id, origemLado: lado, x: p.x, y: p.y });
+    instalarOuvintes();
   }
-  function soltarArrasto(e: { clientX: number }) {
-    moverArrasto(e);
-    const a = arrastoRef.current;
-    if (a && (a.atual.ini !== a.ini || a.atual.dur !== a.dur)) onAlterar?.(a.id, a.atual.ini, a.atual.dur);
-    arrastoRef.current = null;
-    setArrasto(null);
-  }
+
   const zoom = (f: number) => setPxDia((p) => Math.max(1.2, Math.min(60, p * f)));
   // Ctrl+roda = zoom no TEMPO (não no navegador); roda sozinha continua rolando a lista.
   useRoda(rolagem, (e) => {
@@ -156,6 +469,48 @@ export function Gantt({
     zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2);
   });
   const irHoje = () => rolagem.current?.scrollTo({ left: Math.max(0, X(hoje ?? 0) - 120), behavior: "smooth" });
+
+  let previaConexao: { x1: number; y1: number; x2: number; y2: number; seta: string } | null = null;
+  if (interacao.modo === "conectar" && interacao.origemId != null && interacao.origemLado != null) {
+    const iOrig = linha.get(interacao.origemId);
+    if (iOrig != null) {
+      const origem = visiveis[iOrig];
+      const x1 = X(interacao.origemLado === "I" ? origem.inicio : origem.inicio + origem.duracao);
+      const y1 = 42 + iOrig * ALT + ALT / 2;
+      let x2: number | null = null;
+      let y2: number | null = null;
+      if (interacao.destinoId != null && interacao.destinoLado != null) {
+        const iDest = linha.get(interacao.destinoId);
+        if (iDest != null) {
+          const destino = visiveis[iDest];
+          x2 = X(interacao.destinoLado === "I" ? destino.inicio : destino.inicio + destino.duracao);
+          y2 = 42 + iDest * ALT + ALT / 2;
+        }
+      }
+      if (x2 == null || y2 == null) {
+        x2 = interacao.ponteiro?.x ?? null;
+        y2 = interacao.ponteiro?.y ?? null;
+      }
+      if (x2 != null && y2 != null) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const comp = Math.hypot(dx, dy);
+        const ux = comp > 0 ? dx / comp : 1;
+        const uy = comp > 0 ? dy / comp : 0;
+        const bx = x2 - ux * 7;
+        const by = y2 - uy * 7;
+        const px = -uy;
+        const py = ux;
+        previaConexao = {
+          x1,
+          y1,
+          x2,
+          y2,
+          seta: `${x2},${y2} ${bx + px * 3.5},${by + py * 3.5} ${bx - px * 3.5},${by - py * 3.5}`,
+        };
+      }
+    }
+  }
 
   return (
     <div className="flex flex-col border border-linha bg-painel text-[12px]">
@@ -242,7 +597,7 @@ export function Gantt({
 
           {/* área do gráfico */}
           <div className="relative shrink-0" style={{ width: largura }}>
-            <svg width={largura} height={42 + visiveis.length * ALT} className="block">
+            <svg ref={svgRef} width={largura} height={42 + visiveis.length * ALT} className="block">
               {/* régua */}
               <rect x={0} y={0} width={largura} height={42} fill="var(--cr-painel-2)" />
               {meses.map((m) => (
@@ -281,9 +636,26 @@ export function Gantt({
                     const xm = Math.max(x1 + 8, Math.min(x2 - 8, x1 + 8));
                     const d = x2 - 8 >= x1 + 8 ? `M${x1} ${y1}H${xm}V${y2}H${x2 - 2}` : `M${x1} ${y1}H${x1 + 8}V${y1 + ALT / 2}H${x2 - 10}V${y2}H${x2 - 2}`;
                     return (
-                      <g key={`${p}>${t.id}`}>
-                        <path d={d} fill="none" stroke={crit ? "var(--cr-erro)" : "var(--cr-texto-3)"} strokeWidth={1.2} />
-                        <path d={`M${x2 - 6} ${y2 - 3.5}L${x2} ${y2}L${x2 - 6} ${y2 + 3.5}Z`} fill={crit ? "var(--cr-erro)" : "var(--cr-texto-3)"} />
+                      <g
+                        key={`${p}>${t.id}`}
+                        data-craft-gantt-dependencia={`${p}>${t.id}`}
+                        className={onDesconectar ? "cursor-pointer" : undefined}
+                        onClick={onDesconectar ? () => onDesconectar(p, t.id) : undefined}
+                      >
+                        {onDesconectar && <title>{`Clique para desconectar ${p} → ${t.id}`}</title>}
+                        {onDesconectar && <path d={d} fill="none" stroke="transparent" strokeWidth={8} pointerEvents="stroke" />}
+                        <path
+                          d={d}
+                          fill="none"
+                          stroke={crit ? "var(--cr-erro)" : "var(--cr-texto-3)"}
+                          strokeWidth={1.2}
+                          pointerEvents={onDesconectar ? "none" : undefined}
+                        />
+                        <path
+                          d={`M${x2 - 6} ${y2 - 3.5}L${x2} ${y2}L${x2 - 6} ${y2 + 3.5}Z`}
+                          fill={crit ? "var(--cr-erro)" : "var(--cr-texto-3)"}
+                          pointerEvents={onDesconectar ? "none" : undefined}
+                        />
                       </g>
                     );
                   }),
@@ -295,6 +667,7 @@ export function Gantt({
                 const y = 42 + i * ALT;
                 const crit = criticas.has(t.id);
                 const cor = crit ? "var(--cr-erro)" : "var(--cr-acento)";
+                const ativo = interacao.id === t.id && (interacao.modo === "mover" || interacao.modo === "redimensionar");
                 if (t.marco) {
                   const cx = X(g.ini);
                   return (
@@ -317,6 +690,7 @@ export function Gantt({
                       <rect x={X(t.linhaBase.inicio)} y={y + 19} width={t.linhaBase.duracao * pxDia} height={4} fill="none" stroke="var(--cr-texto-3)" />
                     )}
                     <rect
+                      data-craft-gantt-barra={t.id}
                       x={X(g.ini)}
                       y={y + 6}
                       width={Math.max(g.dur * pxDia, 2)}
@@ -331,8 +705,58 @@ export function Gantt({
                       <title>{`${t.nome}\n${dataDoDia(inicio, g.ini)} → ${dataDoDia(inicio, g.ini + g.dur)} (${g.dur} d)${t.progresso != null ? ` · ${Math.round(t.progresso * 100)}%` : ""}`}</title>
                     </rect>
                     {t.progresso != null && <rect x={X(g.ini)} y={y + 10} width={g.dur * pxDia * t.progresso} height={4} fill="var(--cr-painel)" opacity={0.75} pointerEvents="none" />}
-                    {onAlterar && <rect x={X(g.ini + g.dur) - 4} y={y + 5} width={8} height={14} fill="transparent" className="cursor-ew-resize" onPointerDown={(e) => iniciarArrasto(e, t, "duracao")} />}
-                    {arrasto?.id === t.id && (
+                    {onAlterar && (
+                      <>
+                        <rect
+                          data-craft-gantt-redimensionar={`${t.id}:I`}
+                          x={X(g.ini) - 4}
+                          y={y + 5}
+                          width={8}
+                          height={14}
+                          fill="transparent"
+                          className="cursor-ew-resize"
+                          onPointerDown={(e) => iniciarArrasto(e, t, "redimensionar", "I")}
+                        />
+                        <rect
+                          data-craft-gantt-redimensionar={`${t.id}:T`}
+                          x={X(g.ini + g.dur) - 4}
+                          y={y + 5}
+                          width={8}
+                          height={14}
+                          fill="transparent"
+                          className="cursor-ew-resize"
+                          onPointerDown={(e) => iniciarArrasto(e, t, "redimensionar", "T")}
+                        />
+                      </>
+                    )}
+                    {onConectar &&
+                      (["I", "T"] as const).map((lado) => {
+                        const bordaX = X(lado === "I" ? g.ini : g.ini + g.dur);
+                        const cx = bordaX + (lado === "I" ? -7 : 7);
+                        const cy = y + ALT / 2;
+                        const alvoAtivo = interacao.modo === "conectar" && interacao.destinoId === t.id && interacao.destinoLado === lado;
+                        const origemAtiva = interacao.modo === "conectar" && interacao.origemId === t.id && interacao.origemLado === lado;
+                        return (
+                          <g
+                            key={`alca-${lado}`}
+                            data-craft-gantt-alca={`${t.id}:${lado}`}
+                            className={`cursor-crosshair transition-opacity ${alvoAtivo || origemAtiva ? "opacity-100" : "opacity-50 hover:opacity-100"}`}
+                            onPointerDown={(e) => iniciarConexao(e, t, lado)}
+                          >
+                            <title>{lado === "I" ? "Arraste para ligar à borda de início" : "Arraste para ligar à borda de término"}</title>
+                            <circle cx={cx} cy={cy} r={8} fill="transparent" pointerEvents="all" />
+                            <circle
+                              cx={cx}
+                              cy={cy}
+                              r={3}
+                              fill={alvoAtivo ? "var(--cr-acento)" : "var(--cr-painel)"}
+                              stroke="var(--cr-acento)"
+                              strokeWidth={alvoAtivo ? 1.8 : 1}
+                            />
+                          </g>
+                        );
+                      })}
+                    {ativo && (
                       <text x={X(g.ini + g.dur) + 6} y={y + 16} className="fill-texto font-mono text-[10px]">
                         {dataDoDia(inicio, g.ini).slice(0, 5)} · {g.dur}d
                       </text>
@@ -340,6 +764,20 @@ export function Gantt({
                   </g>
                 );
               })}
+              {previaConexao && (
+                <g data-craft-gantt-preview="conectar" pointerEvents="none">
+                  <line
+                    x1={previaConexao.x1}
+                    y1={previaConexao.y1}
+                    x2={previaConexao.x2}
+                    y2={previaConexao.y2}
+                    stroke="var(--cr-acento)"
+                    strokeWidth={1.5}
+                    strokeDasharray="4 3"
+                  />
+                  <polygon points={previaConexao.seta} fill="var(--cr-acento)" />
+                </g>
+              )}
               {hoje != null && (
                 <g pointerEvents="none">
                   <line x1={X(hoje)} x2={X(hoje)} y1={22} y2={42 + visiveis.length * ALT} stroke="var(--cr-alerta)" strokeWidth={1.5} strokeDasharray="4 3" />
@@ -353,7 +791,7 @@ export function Gantt({
         </div>
       </div>
       <div className="border-t border-linha px-2 py-0.5 text-[10px] text-texto-3">
-        Arraste a barra para mover · arraste a borda direita para mudar a duração · Ctrl+roda = zoom · clique ▸ para recolher resumos
+        Arraste a barra para mover · arraste as bordas para redimensionar · arraste as alças para ligar dependências · Ctrl+roda = zoom · clique ▸ para recolher resumos
       </div>
     </div>
   );
