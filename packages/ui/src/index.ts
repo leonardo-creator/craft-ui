@@ -1,6 +1,7 @@
 // @craft/ui — componentes compartilhados das 7 frentes.
 // 3D (three/R3F) fica em "@craft/ui/viewport".
 export * from "./base/icones";
+export * from "./base/temas";
 export * from "./base/parseEngenharia";
 export * from "./base/InputEngenharia";
 export * from "./base/Campos";
@@ -17,6 +18,10 @@ export * from "./tabela/TabelaDados";
 export * from "./viewport/geometria";
 export * from "./viewport/modelo";
 export * from "./viewport/Prancheta2D";
+export * from "./viewport/indiceEspacial";
+export * from "./viewport/renderers2d/tipos";
+export * from "./viewport/renderers2d/hidraulica";
+export * from "./viewport/Canvas2DInfinito";
 export * from "./viewport/EntradaCoordenada";
 export * from "./graficos/escalas";
 export * from "./graficos/GraficoXY";
