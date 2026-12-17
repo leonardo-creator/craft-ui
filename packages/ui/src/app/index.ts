@@ -10,3 +10,4 @@ export * from "../web/Fluxos";
 export * from "../web/CartaoQuestao";
 export * from "../tabela/TabelaDados";
 export * from "../tabela/QuadroKanban";
+export * from "./componentes";
