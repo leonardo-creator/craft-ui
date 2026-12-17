@@ -22,6 +22,14 @@ const CHAVE_DISCIPLINA = "galeria:disciplina";
 const CHAVE_DENSIDADE = "galeria:densidade";
 const CHAVE_PRODUTO = "galeria:produto";
 
+const LINKS_HOME: { rotulo: string; href: string }[] = [
+  { rotulo: "Catálogo 120+", href: "#/catalogo" },
+  { rotulo: "Efeitos", href: "#/efeitos" },
+  { rotulo: "Primitivas", href: "#/primitivas" },
+  { rotulo: "SaaS & IA", href: "#/app" },
+  { rotulo: "Engenharia", href: "#/workbench" },
+];
+
 interface Preferencias {
   tema: Tema;
   disciplina: Disciplina;
@@ -35,14 +43,13 @@ function lerHash() {
 }
 
 function lerPreferencias(): Preferencias {
-  let tema: Tema = "claro";
+  let tema: Tema = "escuro";
   let disciplina: Disciplina = "atlas";
   let produto: Produto | null = null;
   let densidade: DensidadeTema = "confortavel";
   try {
     const salvoTema = localStorage.getItem(CHAVE_TEMA);
     if (salvoTema === "claro" || salvoTema === "escuro") tema = salvoTema;
-    else if (window.matchMedia("(prefers-color-scheme: dark)").matches) tema = "escuro";
     const salvaDisciplina = localStorage.getItem(CHAVE_DISCIPLINA);
     if (salvaDisciplina && (DISCIPLINAS as readonly string[]).includes(salvaDisciplina)) {
       disciplina = salvaDisciplina as Disciplina;
@@ -267,10 +274,11 @@ export function App() {
       : METADADOS_DISCIPLINAS[disciplina].corEscuro;
   const identidadeValor = produto ? `produto:${produto}` : `disciplina:${disciplina}`;
   const nomeIdentidade = produto ? `Produto ${produto}` : METADADOS_DISCIPLINAS[disciplina].nome;
+  const ehInicio = pag === "inicio";
   return (
     <ProvedorComandos comandos={comandos}>
       <div className="flex min-h-screen flex-col overflow-x-clip bg-fundo text-texto">
-        <header className="sticky top-0 z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-linha bg-painel/95 px-3 backdrop-blur sm:gap-3 sm:px-4">
+        <header className={`sticky z-30 flex h-[52px] shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-4 ${ehInicio ? "vidro-flutuante top-2 mx-2 rounded-xl sm:mx-3" : "top-0 border-b border-linha bg-painel/95 backdrop-blur"}`}>
           <button
             type="button"
             onClick={() => setAberto(true)}
@@ -289,7 +297,20 @@ export function App() {
               <span className="mt-0.5 font-mono text-[9.5px] text-texto-3">Design System Universal</span>
             </span>
           </a>
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:mx-2 sm:max-w-md sm:gap-2">
+          {ehInicio && (
+            <nav aria-label="Navegação principal" className="hidden min-w-0 items-center gap-0.5 lg:flex">
+              {LINKS_HOME.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  className="rounded-md px-2 py-1.5 text-[12px] font-medium text-texto-2 transition-colors hover:bg-painel-2 hover:text-texto"
+                >
+                  {l.rotulo}
+                </a>
+              ))}
+            </nav>
+          )}
+          <div className={`flex min-w-0 flex-1 items-center gap-1.5 sm:mx-2 sm:max-w-md sm:gap-2 ${ehInicio ? "lg:hidden" : ""}`}>
             <div className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-linha bg-painel-2 px-2 focus-within:border-acento sm:gap-2">
               <Icone nome="buscar" tamanho={14} className="shrink-0 text-texto-3" />
               <input
@@ -317,6 +338,11 @@ export function App() {
             </div>
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {ehInicio && (
+              <div className="hidden lg:block">
+                <BotaoPaleta />
+              </div>
+            )}
             <label
               className="relative hidden h-8 items-center gap-1.5 rounded-md border border-linha bg-painel-2 px-2 focus-within:border-acento sm:flex"
               title="Densidade da interface — compacta, confortavel ou editorial"
@@ -396,9 +422,14 @@ export function App() {
         <div className="flex min-w-0 flex-1">
           {aberto && <div className="veu fixed inset-0 z-40 md:hidden" onClick={() => setAberto(false)} aria-hidden="true" />}
 
+          {(!ehInicio || aberto) && (
           <aside
             aria-label="Seções da vitrine"
-            className={`gaveta fixed inset-y-0 left-0 z-50 flex w-64 max-w-[84vw] flex-col border-r border-linha bg-painel md:sticky md:top-[52px] md:z-10 md:h-[calc(100vh-52px)] md:w-[236px] md:shrink-0 md:translate-x-0 ${aberto ? "translate-x-0" : "-translate-x-full max-md:invisible"}`}
+            className={`gaveta fixed inset-y-0 left-0 z-50 flex w-64 max-w-[84vw] flex-col border-r border-linha bg-painel ${
+              ehInicio
+                ? "md:hidden"
+                : "md:sticky md:top-[52px] md:z-10 md:h-[calc(100vh-52px)] md:w-[236px] md:shrink-0 md:translate-x-0"
+            } ${aberto ? "translate-x-0" : "-translate-x-full max-md:invisible"}`}
           >
             <div className="flex items-center justify-between px-4 pt-4 pb-2 md:hidden">
               <a href="#/inicio" onClick={() => setAberto(false)} className="flex items-center gap-2">
@@ -468,6 +499,7 @@ export function App() {
               </a>
             </div>
           </aside>
+          )}
           <main className="min-w-0 flex-1 overflow-x-clip">
             <Suspense fallback={<div className="px-6 py-10 font-mono text-[11.5px] text-texto-3">Carregando…</div>}>
               <Componente
