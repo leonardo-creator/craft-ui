@@ -38,6 +38,16 @@ export const ROTAS: Rota[] = [
     Componente: pagina(() => import("./paginas/Inicio"), "Inicio"),
   },
   {
+    id: "catalogo",
+    titulo: "Catálogo Completo (120)",
+    grupo: "Visão geral",
+    icone: "projetos",
+    descricao:
+      "Explorador vivo dos 120 componentes reais do @craft/ui em 6 entrypoints, com busca instantânea, filtros por camada e código de uso copiável.",
+    componentes: ["Icone", "EstadoVazio"],
+    Componente: pagina(() => import("./paginas/CatalogoUniversal"), "CatalogoUniversal"),
+  },
+  {
     id: "fundacao",
     titulo: "Fundação",
     grupo: "Core & Motion",
@@ -136,6 +146,26 @@ export const ROTAS: Rota[] = [
       "TabelaComparativa",
     ],
     Componente: pagina(() => import("./paginas/MarketingLanding"), "MarketingLanding"),
+  },
+  {
+    id: "efeitos",
+    titulo: "Efeitos & Design Eng.",
+    grupo: "Produto & Marketing",
+    icone: "simbolo",
+    descricao:
+      "Playground interativo dos 9 efeitos de Design Engineering: AuroraBackground, BorderBeam, MagneticButton, ShimmerButton, DockMacOS, TiltCard, AnimatedBeam, OrbitingBadges e MorphingDialog.",
+    componentes: [
+      "AuroraBackground",
+      "BorderBeam",
+      "MagneticButton",
+      "ShimmerButton",
+      "DockMacOS",
+      "TiltCard",
+      "AnimatedBeam",
+      "OrbitingBadges",
+      "MorphingDialog",
+    ],
+    Componente: pagina(() => import("./paginas/EfeitosDesign"), "EfeitosDesign"),
   },
   {
     id: "workbench",
