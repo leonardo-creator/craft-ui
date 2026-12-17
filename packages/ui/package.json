@@ -13,14 +13,25 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0"
+  },
   "peerDependencies": {
+    "@number-flow/react": "^0.6.2",
     "@react-three/drei": "^10",
     "@react-three/fiber": "^9",
+    "motion": "^15.0.3",
     "react": "^19",
     "react-dom": "^19",
     "three": "^0.187.0"
   },
   "peerDependenciesMeta": {
+    "@number-flow/react": {
+      "optional": true
+    },
+    "motion": {
+      "optional": true
+    },
     "three": {
       "optional": true
     },
@@ -32,9 +43,11 @@
     }
   },
   "devDependencies": {
+    "@number-flow/react": "^0.6.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "jsdom": "^31.0.1",
+    "motion": "^15.0.3",
     "typescript": "~5.9",
     "vitest": "^4.1.12"
   }
