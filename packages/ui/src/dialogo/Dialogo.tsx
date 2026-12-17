@@ -159,12 +159,14 @@ export function Dialogo({
       ref={caixa}
       role="dialog"
       data-testid={dataTestId}
+      data-craft-dialogo="true"
+      data-craft-overlay
       aria-modal={modal}
       aria-labelledby={idTitulo}
       onSubmit={enviar}
       onKeyDown={tecla}
       style={estilo}
-      className={`flex max-h-[calc(100vh-48px)] flex-col overflow-hidden rounded-xl border border-linha-forte bg-painel shadow-2xl ${
+      className={`cr-overlay-nativo flex max-h-[calc(100vh-48px)] flex-col overflow-hidden rounded-xl border border-linha-forte bg-painel shadow-2xl ${
         !pos && !modal ? "fixed right-6 top-20" : ""
       } z-[80]`}
     >

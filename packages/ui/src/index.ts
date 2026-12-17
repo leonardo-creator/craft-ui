@@ -71,3 +71,4 @@ export * from "./web/Acesso";
 export * from "./web/EnvioArquivo";
 export * from "./web/Fluxos";
 export * from "./web/CartaoQuestao";
+export * from "./core/primitivas";

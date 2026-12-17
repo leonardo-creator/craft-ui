@@ -7,3 +7,4 @@ export * from "../base/Avisos";
 export * from "../dialogo/Dialogo";
 export * from "../web/Retorno";
 export * from "../web/Listas";
+export * from "./primitivas";

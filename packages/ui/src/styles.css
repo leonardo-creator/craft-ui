@@ -368,6 +368,38 @@ dialog:open::backdrop,
   }
 }
 
+.cr-overlay-nativo,
+[data-craft-overlay] {
+  transition-property: opacity, transform, overlay, display;
+  transition-duration: var(--cr-dur-base);
+  transition-timing-function: var(--cr-ease-out);
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  .cr-overlay-nativo,
+  [data-craft-overlay] {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+[data-craft-dialogo] {
+  opacity: 1;
+}
+
+@supports (anchor-name: --cr-anchor) {
+  .cr-overlay-nativo,
+  [data-craft-overlay] {
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+  [data-craft-ancora] {
+    anchor-name: --cr-anchor;
+  }
+  [data-craft-ancorado] {
+    position-anchor: --cr-anchor;
+  }
+}
 :root[data-motion="reduzido"] {
   --cr-dur-micro: 0ms;
   --cr-dur-base: 0ms;
