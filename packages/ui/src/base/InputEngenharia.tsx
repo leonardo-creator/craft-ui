@@ -11,7 +11,7 @@
  *  - limites min/max com mensagem clara;
  *  - setas ↑/↓ incrementam pelo `passo` (Shift = ×10).
  */
-import { useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type MouseEvent as ReactMouseEvent } from "react";
 import { formatarEngenharia, parseEngenharia, type ResultadoEngenharia } from "./parseEngenharia";
 
 const FATOR_PARA_M: Record<string, number> = { mm: 0.001, cm: 0.01, m: 1, km: 1000 };
@@ -34,6 +34,10 @@ export interface InputEngenhariaProps
   max?: number;
   /** Incremento das setas ↑/↓. */
   passo?: number;
+  /** Arrastar horizontalmente o rótulo/alça altera o valor (Shift = 0,1×; Alt = 10×). */
+  arrastavel?: boolean;
+  /** Rótulo acessível/visível da alça de arraste (scrub). */
+  rotuloScrub?: string;
   /** Layout compacto para células de tabela. */
   compacto?: boolean;
   "data-testid"?: string;
@@ -73,6 +77,8 @@ export function InputEngenharia({
   min,
   max,
   passo,
+  arrastavel,
+  rotuloScrub,
   compacto,
   className = "",
   "data-testid": dataTestId,
@@ -129,6 +135,42 @@ export function InputEngenharia({
     commitado.current = false;
   }
 
+  function iniciarScrub(e: ReactMouseEvent<HTMLElement>) {
+    if (!arrastavel || e.button !== 0) return;
+    e.preventDefault();
+    const r = parseEngenharia(texto);
+    const base = r.ok ? converterParaCampo(r, unidadeCampo) : typeof valor === "number" ? valor : 0;
+    const x0 = e.clientX;
+    const passoBase = passo ?? 1;
+    let ultimo = base;
+    let textoAtual = texto;
+    let moveu = false;
+
+    const mover = (ev: MouseEvent) => {
+      const fator = ev.shiftKey ? 0.1 : ev.altKey ? 10 : 1;
+      let novo = Number((base + (ev.clientX - x0) * passoBase * fator).toFixed(6));
+      if (min !== undefined) novo = Math.max(min, novo);
+      if (max !== undefined) novo = Math.min(max, novo);
+      ultimo = novo;
+      textoAtual = formatarEngenharia(novo);
+      moveu = true;
+      setTexto(textoAtual);
+      setErro(null);
+      commitado.current = false;
+    };
+
+    const soltar = () => {
+      window.removeEventListener("mousemove", mover);
+      window.removeEventListener("mouseup", soltar);
+      if (!moveu) return;
+      setErro(null);
+      commitado.current = true;
+      onChange(textoAtual, { ok: true, valor: ultimo, unidade: unidadeCampo });
+    };
+
+    window.addEventListener("mousemove", mover);
+    window.addEventListener("mouseup", soltar);
+  }
   const borda = erro
     ? "border-erro bg-erro-suave"
     : "border-linha-forte bg-painel hover:border-texto-3 focus-within:border-acento";
@@ -136,6 +178,25 @@ export function InputEngenharia({
   return (
     <span className={`block ${className}`}>
       <span className={`flex items-stretch border ${borda} ${compacto ? "h-6" : "h-7"}`}>
+        {arrastavel && (
+          <span
+            role="slider"
+            tabIndex={0}
+            aria-label={rotuloScrub ?? "Ajustar valor arrastando"}
+            aria-orientation="horizontal"
+            aria-valuenow={(() => {
+              const r = parseEngenharia(texto);
+              return r.ok ? converterParaCampo(r, unidadeCampo) : 0;
+            })()}
+            data-scrub="alca"
+            title={`${rotuloScrub ?? "Ajustar valor"} — arraste horizontalmente (Shift = fino, Alt = grosso)`}
+            onMouseDown={iniciarScrub}
+            className="flex cursor-ew-resize select-none items-center gap-1 border-r border-linha bg-painel-2 px-1.5 font-mono text-[11px] text-texto-3 hover:text-texto"
+          >
+            <span aria-hidden="true">⇔</span>
+            {rotuloScrub && <span>{rotuloScrub}</span>}
+          </span>
+        )}
         <input
           {...resto}
           type="text"
@@ -190,7 +251,13 @@ export function InputEngenharia({
           }}
         />
         {rotuloSufixo && (
-          <span className="flex select-none items-center border-l border-linha bg-painel-2 px-1.5 font-mono text-[11px] text-texto-2">
+          <span
+            data-scrub={arrastavel ? "sufixo" : undefined}
+            onMouseDown={arrastavel ? iniciarScrub : undefined}
+            className={`flex select-none items-center border-l border-linha bg-painel-2 px-1.5 font-mono text-[11px] text-texto-2 ${
+              arrastavel ? "cursor-ew-resize hover:text-texto" : ""
+            }`}
+          >
             {rotuloSufixo}
           </span>
         )}

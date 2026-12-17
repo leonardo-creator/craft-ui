@@ -61,7 +61,7 @@ export function AbasDocumento({
         return (
           <div
             key={a.id}
-            className={`group/tab flex items-center border px-2 text-[12px] ${
+            className={`group/tab flex items-center border px-2 text-[12px] transition-all duration-[var(--cr-dur-base)] ease-[var(--cr-ease-spring-snappy)] motion-reduce:transition-none ${
               sel
                 ? "-mb-px border-linha-forte border-b-0 bg-painel text-texto"
                 : "border-transparent text-texto-2 hover:bg-painel hover:text-texto"

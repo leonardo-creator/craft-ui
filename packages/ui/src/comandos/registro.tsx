@@ -30,6 +30,8 @@ export interface Comando {
   habilitado?: boolean;
   /** Estado ligado (ferramenta ativa, grade visível...). */
   ativo?: boolean;
+  /** Subcomandos opcionais: abrir este comando empilha um nível na paleta. */
+  subcomandos?: Comando[];
   /** Tipos de seleção em que o comando é contextual (ex.: ["barra", "no"]). */
   contexto?: string[];
   /**
