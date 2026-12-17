@@ -7,7 +7,7 @@ import { Dialogo, podeFecharDialogoComEsc } from "../dialogo/Dialogo";
 import { TabelaDados } from "../tabela/TabelaDados";
 import { Alternar, Botao, Segmentado, Selecao } from "./Campos";
 import { tratarEscEdicao } from "./InputEngenharia";
-import { aplicarTema, DISCIPLINAS, METADADOS_DISCIPLINAS, type AlvoTema, type ModoTema } from "./temas";
+import { aplicarTema, DENSIDADES, DISCIPLINAS, METADADOS_DISCIPLINAS, PRODUTOS, type AlvoTema, type ModoTema } from "./temas";
 
 const fs = (await import("node:" + "fs")) as { readFileSync: (arquivo: URL, codificacao: string) => string };
 const styles = fs.readFileSync(new URL("../styles.css", import.meta.url), "utf8");
@@ -262,5 +262,46 @@ describe("guarda de Esc em edição", () => {
   it("o diálogo respeita Esc já consumido por um campo", () => {
     expect(podeFecharDialogoComEsc({ defaultPrevented: true })).toBe(false);
     expect(podeFecharDialogoComEsc({ defaultPrevented: false })).toBe(true);
+  });
+});
+
+describe("aplicarTema — produto, densidade e motion", () => {
+  for (const produto of PRODUTOS) {
+    it(`aplica produto ${produto}`, () => {
+      const alvo = criarAlvo();
+      aplicarTema({ produto, alvo });
+      expect(alvo.dataset.produto).toBe(produto);
+    });
+  }
+
+  for (const densidade of DENSIDADES) {
+    it(`aplica densidade ${densidade}`, () => {
+      const alvo = criarAlvo();
+      aplicarTema({ densidade, alvo });
+      expect(alvo.dataset.densidade).toBe(densidade);
+    });
+  }
+
+  it("aplica motion normal e reduzido", () => {
+    const alvo = criarAlvo();
+    aplicarTema({ motion: "normal", alvo });
+    expect(alvo.dataset.motion).toBe("normal");
+    aplicarTema({ motion: "reduzido", alvo });
+    expect(alvo.dataset.motion).toBe("reduzido");
+  });
+
+  it("preserva produto, densidade e motion quando não são informados", () => {
+    const alvo: AlvoTema = { dataset: { tema: "claro", produto: "indigo", densidade: "editorial", motion: "normal" } };
+    aplicarTema({ modo: "escuro", alvo });
+    expect(alvo.dataset).toEqual({ tema: "escuro", produto: "indigo", densidade: "editorial", motion: "normal" });
+  });
+
+  it("remove produto, densidade e motion quando null", () => {
+    const alvo: AlvoTema = { dataset: { tema: "claro", produto: "ambar", densidade: "compacta", motion: "reduzido" } };
+    aplicarTema({ produto: null, densidade: null, motion: null, alvo });
+    expect(alvo.dataset).toEqual({ tema: "claro" });
+    expect("produto" in alvo.dataset).toBe(false);
+    expect("densidade" in alvo.dataset).toBe(false);
+    expect("motion" in alvo.dataset).toBe(false);
   });
 });

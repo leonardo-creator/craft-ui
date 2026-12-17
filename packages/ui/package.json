@@ -4,8 +4,14 @@
   "private": true,
   "type": "module",
   "description": "Componentes compartilhados das frentes Craft (CAD estrutural, alvenaria e detalhamento, cronograma, redes hidráulicas, análise estrutural, drenagem, modelagem 3D).",
+  "sideEffects": ["*.css"],
   "exports": {
     ".": "./src/index.ts",
+    "./core": "./src/core/index.ts",
+    "./app": "./src/app/index.ts",
+    "./motion": "./src/motion/index.ts",
+    "./marketing": "./src/marketing/index.ts",
+    "./engineering": "./src/engineering/index.ts",
     "./viewport": "./src/viewport/index.ts",
     "./styles.css": "./src/styles.css"
   },
@@ -17,10 +23,10 @@
     "@base-ui/react": "^1.9.0"
   },
   "peerDependencies": {
-    "@number-flow/react": "^0.6.2",
+    "@number-flow/react": "^0.6",
     "@react-three/drei": "^10",
     "@react-three/fiber": "^9",
-    "motion": "^15.0.3",
+    "motion": "^12 || ^15",
     "react": "^19",
     "react-dom": "^19",
     "three": "^0.187.0"
