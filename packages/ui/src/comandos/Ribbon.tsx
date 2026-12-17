@@ -247,7 +247,7 @@ export function Ribbon({
                 if (minimizado) setMinimizado(false);
               }}
               onDoubleClick={() => setMinimizado((m) => !m)}
-              className={`relative -mb-px border border-b-0 px-3 py-1 text-[11px] font-medium tracking-wide ${
+              className={`relative -mb-px border border-b-0 px-3 py-1 text-[11px] font-medium tracking-wide transition-all duration-[var(--cr-dur-base)] ease-[var(--cr-ease-spring-snappy)] motion-reduce:transition-none ${
                 ativa ? "border-linha bg-painel text-texto" : "border-transparent text-texto-2 hover:text-texto"
               } ${c ? "text-contexto" : ""}`}
             >

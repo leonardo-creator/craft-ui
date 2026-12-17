@@ -135,7 +135,7 @@ export function DockResultados({
           aria-label="Expandir painel de resultados"
           aria-expanded={false}
           onClick={() => alternarRecolher(false)}
-          className="flex items-center gap-1 text-[11px] text-texto-2 hover:text-acento"
+          className="flex items-center gap-1 text-[11px] text-texto-2 hover:text-acento transition-colors duration-[var(--cr-dur-base)] ease-[var(--cr-ease-spring-snappy)] motion-reduce:transition-none"
         >
           <Icone nome="setaBaixo" tamanho={13} className="rotate-180" />
           {atual.titulo}
@@ -175,7 +175,7 @@ export function DockResultados({
               tabIndex={r.id === atual.id ? 0 : -1}
               onClick={() => ativar(r.id)}
               onKeyDown={teclas}
-              className={`group flex shrink-0 cursor-default select-none items-center gap-1.5 border-r border-linha px-2 text-[11px] outline-none ${
+              className={`group flex shrink-0 cursor-default select-none items-center gap-1.5 border-r border-linha px-2 text-[11px] outline-none transition-[color,background-color,box-shadow] duration-[var(--cr-dur-base)] ease-[var(--cr-ease-spring-snappy)] motion-reduce:transition-none ${
                 r.id === atual.id ? "bg-painel font-semibold text-texto shadow-[inset_0_2px_0_var(--cr-acento)]" : "text-texto-2 hover:text-texto"
               }`}
             >
@@ -213,7 +213,7 @@ export function DockResultados({
         id={`${uid}-painel`}
         aria-labelledby={`${uid}-aba-${atual.id}`}
         tabIndex={0}
-        className="min-h-0 flex-1 overflow-auto p-2 text-[12px] text-texto"
+        className="min-h-0 flex-1 overflow-auto p-2 text-[12px] text-texto tabular-nums transition-opacity duration-[var(--cr-dur-base)] ease-[var(--cr-ease-spring-snappy)] motion-reduce:transition-none"
       >
         {atual.conteudo}
       </div>

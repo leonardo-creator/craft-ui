@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icone, type NomeIcone } from "../base/icones";
-import { useComandos, useComandosOpcional } from "./registro";
+import { useComandos, useComandosOpcional, type Comando } from "./registro";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -14,19 +14,25 @@ export function PaletaComandos() {
   const { comandos, executar, paletaAberta, abrirPaleta, recentes } = useComandos();
   const [q, setQ] = useState("");
   const [i, setI] = useState(0);
+  const [pilha, setPilha] = useState<Comando[]>([]);
   const lista = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     if (paletaAberta) {
       setQ("");
       setI(0);
+      setPilha([]);
     }
   }, [paletaAberta]);
 
+  const naRaiz = pilha.length === 0;
+
   const itens = useMemo(() => {
     const t = norm(q.trim());
-    const todos = [...comandos.values()].filter((c) => c.habilitado !== false);
+    const base = naRaiz ? [...comandos.values()] : pilha[pilha.length - 1].subcomandos ?? [];
+    const todos = base.filter((c) => c.habilitado !== false);
     if (!t) {
+      if (!naRaiz) return todos;
       const rec = recentes.map((id) => comandos.get(id)).filter((c): c is NonNullable<typeof c> => !!c);
       return [...rec, ...todos.filter((c) => !recentes.includes(c.id))];
     }
@@ -39,63 +45,108 @@ export function PaletaComandos() {
       .filter((x) => x.pont < 9)
       .sort((a, b) => a.pont - b.pont)
       .map((x) => x.c);
-  }, [q, comandos, recentes]);
+  }, [q, comandos, recentes, naRaiz, pilha]);
 
   useEffect(() => {
     lista.current?.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: "nearest" });
   }, [i]);
 
   if (!paletaAberta) return null;
-  const rodar = (id?: string) => {
-    abrirPaleta(false);
-    if (id) executar(id);
+
+  const voltarPara = (indice: number) => {
+    setPilha((p) => p.slice(0, indice));
+    setQ("");
+    setI(0);
   };
+  const voltar = () => voltarPara(pilha.length - 1);
+  const rodar = (c?: Comando) => {
+    if (!c) return;
+    if (c.subcomandos && c.subcomandos.length > 0) {
+      setPilha((p) => [...p, c]);
+      setQ("");
+      setI(0);
+      return;
+    }
+    abrirPaleta(false);
+    if (naRaiz) executar(c.id);
+    else c.executar();
+  };
+
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/30 pt-[12vh]" onMouseDown={() => abrirPaleta(false)}>
       <div className="w-[min(560px,92vw)] border border-linha bg-painel shadow-flutuante" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-2 border-b border-linha px-3">
-          <Icone nome="buscar" className="text-texto-3" />
-          <input
-            autoFocus
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setI(0);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setI((x) => Math.min(x + 1, itens.length - 1));
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setI((x) => Math.max(x - 1, 0));
-              } else if (e.key === "Enter") {
-                e.preventDefault();
-                rodar(itens[i]?.id);
-              } else if (e.key === "Escape") {
-                e.preventDefault();
-                abrirPaleta(false);
-              }
-            }}
-            placeholder="Digite um comando… (pilar, viga, copiar, calcular)"
-            className="h-11 flex-1 bg-transparent text-[14px] outline-none"
-          />
+        <div className="border-b border-linha">
+          {pilha.length > 0 && (
+            <nav
+              aria-label="Nível de comandos"
+              data-testid="paleta-breadcrumb"
+              className="flex flex-wrap items-center gap-1 border-b border-linha bg-painel-2 px-3 py-1 text-[11px] text-texto-3"
+            >
+              <button type="button" onClick={() => voltarPara(0)} className="hover:text-texto">
+                Comandos
+              </button>
+              {pilha.map((c, n) => (
+                <span key={`${c.id}-${n}`} className="flex items-center gap-1">
+                  <span aria-hidden="true">›</span>
+                  {n === pilha.length - 1 ? (
+                    <span className="text-texto">{c.rotulo}</span>
+                  ) : (
+                    <button type="button" onClick={() => voltarPara(n + 1)} className="hover:text-texto">
+                      {c.rotulo}
+                    </button>
+                  )}
+                </span>
+              ))}
+            </nav>
+          )}
+          <div className="flex items-center gap-2 px-3">
+            <Icone nome="buscar" className="text-texto-3" />
+            <input
+              autoFocus
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setI(0);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Backspace" && q === "" && pilha.length > 0) {
+                  e.preventDefault();
+                  voltar();
+                } else if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setI((x) => Math.min(x + 1, itens.length - 1));
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setI((x) => Math.max(x - 1, 0));
+                } else if (e.key === "Enter") {
+                  e.preventDefault();
+                  rodar(itens[i]);
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  abrirPaleta(false);
+                }
+              }}
+              placeholder="Digite um comando… (pilar, viga, copiar, calcular)"
+              className="h-11 flex-1 bg-transparent text-[14px] outline-none"
+            />
+          </div>
         </div>
         <ul ref={lista} role="listbox" className="max-h-[50vh] overflow-auto p-1">
           {itens.length === 0 && <li className="px-3 py-4 text-center text-[12px] text-texto-3">Nenhum comando com “{q}”.</li>}
           {itens.map((c, n) => (
             <li
-              key={c.id}
+              key={`${pilha.length}-${c.id}`}
               data-i={n}
               role="option"
               aria-selected={n === i}
               onMouseEnter={() => setI(n)}
-              onClick={() => rodar(c.id)}
+              onClick={() => rodar(c)}
               className={`flex cursor-pointer items-center gap-3 px-3 py-1.5 text-[13px] ${n === i ? "bg-acento-suave" : ""}`}
             >
               {c.icone ? <Icone nome={c.icone} tamanho={16} /> : <span className="w-4" />}
               <span>{c.rotulo}</span>
-              {!q && n < recentes.length && <span className="text-[10px] text-texto-3">recente</span>}
+              {!q && naRaiz && n < recentes.length && <span className="text-[10px] text-texto-3">recente</span>}
+              {c.subcomandos && c.subcomandos.length > 0 && <span className="text-[11px] text-texto-3">›</span>}
               {c.categoria && <span className="text-[11px] text-texto-3">{c.categoria}</span>}
               {c.atalho && <kbd className="ml-auto">{c.atalho}</kbd>}
             </li>

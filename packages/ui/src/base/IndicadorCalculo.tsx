@@ -69,9 +69,9 @@ export function IndicadorCalculo({
         className="h-1.5 w-40 overflow-hidden border border-linha-forte bg-painel-2"
       >
         {p === undefined ? (
-          <div className="h-full w-full animate-pulse bg-acento" />
+          <div className="h-full w-full animate-pulse bg-acento motion-reduce:animate-none" />
         ) : (
-          <div className="h-full bg-acento" style={{ width: `${p * 100}%` }} />
+          <div className="h-full bg-acento transition-[width] duration-[var(--cr-dur-base)] ease-[var(--cr-ease-spring-snappy)] motion-reduce:transition-none" style={{ width: `${p * 100}%` }} />
         )}
       </div>
       {onCancelar && (
@@ -79,7 +79,7 @@ export function IndicadorCalculo({
           Cancelar
         </Botao>
       )}
-      {p !== undefined && <span className="w-9 text-right font-mono tabular-nums">{Math.round(p * 100)}%</span>}
+      {p !== undefined && <span className="w-9 text-right font-mono tabular-nums transition-opacity duration-[var(--cr-dur-micro)] ease-[var(--cr-ease-out)] motion-reduce:transition-none">{Math.round(p * 100)}%</span>}
     </div>
   );
 }
