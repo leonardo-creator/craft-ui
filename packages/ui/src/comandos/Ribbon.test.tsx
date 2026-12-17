@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ProvedorComandos, type Comando } from "./registro";
-import { Ribbon, type GuiaRibbon } from "./Ribbon";
+import { Ribbon, registrarFechamentoSubmenu, type GuiaRibbon } from "./Ribbon";
 
 const cmd = (id: string, icone?: Comando["icone"]): Comando => ({ id, rotulo: id.toUpperCase(), icone, executar: vi.fn() });
 
@@ -75,5 +75,104 @@ describe("Ribbon com botões grandes e pequenos", () => {
     montar({ colorido: false });
     const svg = screen.getByTestId("rb-sapata").querySelector("svg")!;
     expect(svg.getAttribute("stroke")).toBe("currentColor");
+  });
+});
+
+describe("Ribbon submenu (#153)", () => {
+  const guiasComSubmenu: GuiaRibbon[] = [
+    {
+      id: "lancamento",
+      rotulo: "LANÇAMENTO",
+      grupos: [
+        {
+          rotulo: "Fundações",
+          comandos: ["sapata"],
+          submenu: {
+            sapata: [
+              { id: "sapata-banheiro", rotulo: "Banheiro", executar: vi.fn() },
+              { id: "sapata-cozinha", rotulo: "Cozinha", executar: vi.fn() },
+            ],
+          },
+        },
+      ],
+    },
+  ];
+
+  function montarSubmenu() {
+    localStorage.clear();
+    return render(
+      <ProvedorComandos comandos={comandos}>
+        <Ribbon id="teste" guias={guiasComSubmenu} prefixoTestid="rb" prefixoTestidGuia="guia" />
+      </ProvedorComandos>,
+    );
+  }
+
+  it("fecha o submenu com Escape e com clique fora", () => {
+    montarSubmenu();
+    fireEvent.click(screen.getByTestId("rb-sapata-mais"));
+    expect(screen.getByTestId("rb-sapata-banheiro")).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(screen.queryByTestId("rb-sapata-banheiro")).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("rb-sapata-banheiro")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("rb-sapata-mais"));
+    expect(screen.getByTestId("rb-sapata-banheiro")).toBeTruthy();
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByTestId("rb-sapata-banheiro")).toBeNull();
+  });
+
+  it("registra e limpa os listeners de fechamento do submenu", () => {
+    const listeners = new Map<string, Set<EventListener>>();
+    const fakeWindow = {
+      addEventListener(type: string, listener: EventListener) {
+        if (!listeners.has(type)) listeners.set(type, new Set());
+        listeners.get(type)!.add(listener);
+      },
+      removeEventListener(type: string, listener: EventListener) {
+        listeners.get(type)?.delete(listener);
+      },
+      dispatch(type: string, event: unknown) {
+        for (const fn of [...(listeners.get(type) ?? [])]) {
+          fn(event as Event);
+        }
+      },
+    };
+
+    let aberto = true;
+    const limpar1 = registrarFechamentoSubmenu(
+      fakeWindow as unknown as Window,
+      () => false,
+      () => {
+        aberto = false;
+      },
+    );
+
+    fakeWindow.dispatch("keydown", { key: "Enter" });
+    expect(aberto).toBe(true);
+
+    expect(() => fakeWindow.dispatch("keydown", { key: "Escape" })).not.toThrow();
+    expect(aberto).toBe(false);
+    limpar1();
+    expect(listeners.get("keydown")?.size ?? 0).toBe(0);
+    expect(listeners.get("mousedown")?.size ?? 0).toBe(0);
+
+    aberto = true;
+    const limpar2 = registrarFechamentoSubmenu(
+      fakeWindow as unknown as Window,
+      (target) => target === ("dentro" as unknown as EventTarget),
+      () => {
+        aberto = false;
+      },
+    );
+    fakeWindow.dispatch("mousedown", { target: "dentro" });
+    expect(aberto).toBe(true);
+
+    fakeWindow.dispatch("keydown", { key: "Escape" });
+    expect(aberto).toBe(false);
+    limpar2();
+    expect(listeners.get("keydown")?.size ?? 0).toBe(0);
   });
 });

@@ -52,6 +52,25 @@ export interface GuiaRibbon {
 
 const LINHAS_PEQUENOS = 3;
 
+export function registrarFechamentoSubmenu(
+  alvo: Pick<Window, "addEventListener" | "removeEventListener">,
+  contemAlvo: (target: EventTarget | null) => boolean,
+  fecharSubmenu: () => void,
+): () => void {
+  const fechar = (e: MouseEvent) => {
+    if (!contemAlvo(e.target)) fecharSubmenu();
+  };
+  const esc = (e: KeyboardEvent) => {
+    if (e.key === "Escape") fecharSubmenu();
+  };
+  alvo.addEventListener("mousedown", fechar);
+  alvo.addEventListener("keydown", esc);
+  return () => {
+    alvo.removeEventListener("mousedown", fechar);
+    alvo.removeEventListener("keydown", esc);
+  };
+}
+
 function colunas<T>(itens: T[], n: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < itens.length; i += n) out.push(itens.slice(i, i + n));
@@ -104,8 +123,18 @@ export function Ribbon({
   const [aperto, setAperto] = useState(0);
   const [menuGrupo, setMenuGrupo] = useState<number | null>(null);
   const [submenuAberto, setSubmenuAberto] = useState<string | null>(null);
+  const submenuRef = useRef<HTMLDivElement>(null);
   const faixa = useRef<HTMLDivElement>(null);
   const { abrirPaleta } = useComandos();
+
+  useEffect(() => {
+    if (!submenuAberto) return;
+    return registrarFechamentoSubmenu(
+      window,
+      (target) => Boolean(submenuRef.current?.contains(target as Node)),
+      () => setSubmenuAberto(null),
+    );
+  }, [submenuAberto]);
 
   const ctx = contexto ? guiasContextuais[contexto] : undefined;
   const todas = ctx ? [...guias, { ...ctx, id: `ctx:${ctx.id}` }] : guias;
@@ -163,7 +192,7 @@ export function Ribbon({
     <div key={cid} className="relative flex items-center">
       {el}
       {gr.submenu?.[cid] && (
-        <div className="relative">
+        <div className="relative" ref={submenuAberto === cid ? submenuRef : undefined}>
           <button
             type="button"
             aria-label={`mais opções de ${cid}`}
