@@ -18,8 +18,8 @@
 
 /* papel milimetrado: linha fina a cada 8px, forte a cada 40px */
 .papel {
-  --pf: color-mix(in srgb, var(--cr-grade-fina) 30%, transparent);
-  --pg: color-mix(in srgb, var(--cr-grade-forte) 26%, transparent);
+  --pf: color-mix(in oklch, var(--cr-grade-fina) 30%, transparent);
+  --pg: color-mix(in oklch, var(--cr-grade-forte) 26%, transparent);
   background-color: var(--cr-area);
   background-image:
     linear-gradient(var(--pg) 1px, transparent 1px),
@@ -32,6 +32,46 @@
 
 .gaveta {
   transition: transform 160ms ease;
+}
+
+/* acabamento editorial da vitrine — 100% tokens --cr-* com color-mix em OKLCH */
+.hero-malha {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--cr-painel);
+  background-image:
+    radial-gradient(120% 90% at 12% 0%, color-mix(in oklch, var(--cr-acento) 12%, transparent) 0%, transparent 62%),
+    radial-gradient(80% 70% at 92% 6%, color-mix(in oklch, var(--cr-acento) 6%, transparent) 0%, transparent 70%);
+}
+
+.hero-malha::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--cr-linha-forte) 40%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--cr-linha-forte) 40%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 72% 68% at 50% 0%, var(--cr-texto) 16%, transparent 76%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 0%, var(--cr-texto) 16%, transparent 76%);
+  opacity: 0.7;
+}
+
+.cartao-elevado {
+  border: 1px solid var(--cr-linha);
+  box-shadow:
+    var(--cr-sombra),
+    inset 0 1px 0 color-mix(in oklch, var(--cr-painel) 78%, transparent);
+  transition:
+    border-color var(--cr-dur-base) var(--cr-ease-out),
+    background-color var(--cr-dur-base) var(--cr-ease-out),
+    box-shadow var(--cr-dur-base) var(--cr-ease-out);
+}
+
+.veu {
+  background: color-mix(in oklch, var(--cr-acento) 32%, transparent);
 }
 
 @media (max-width: 767px) {
@@ -61,5 +101,13 @@
 @media (prefers-reduced-motion: reduce) {
   .gaveta {
     transition: none;
+  }
+
+  .cartao-elevado {
+    transition: none;
+  }
+
+  .hero-malha::before {
+    animation: none;
   }
 }
