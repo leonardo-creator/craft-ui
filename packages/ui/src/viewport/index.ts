@@ -7,3 +7,6 @@ export * from "./GizmoEdicao3D";
 export * from "./primitivas3d/tipos";
 export * from "./primitivas3d/hidraulica";
 export * from "./primitivas3d/saneamento";
+export * from "./primitivas3d/estrutural";
+export * from "./primitivas3d/mep";
+export * from "./primitivas3d/mef";

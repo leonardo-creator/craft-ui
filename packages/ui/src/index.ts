@@ -47,6 +47,9 @@ export {
 } from "./viewport/renderers2d/tipos";
 export * from "./viewport/renderers2d/hidraulica";
 export * from "./viewport/renderers2d/saneamento";
+export * from "./viewport/renderers2d/estrutural";
+export * from "./viewport/renderers2d/mep";
+export * from "./viewport/renderers2d/mef";
 export * from "./viewport/Canvas2DInfinito";
 export * from "./viewport/EntradaCoordenada";
 export * from "./viewport/cadInput";
