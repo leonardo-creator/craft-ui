@@ -46,7 +46,7 @@ export function Marquee({
         aria-label={rotulo}
         data-motion="reduzido"
         data-marquee="estatico"
-        className={`relative w-full overflow-hidden ${className}`}
+        className={`relative w-full min-w-0 max-w-full overflow-hidden overflow-x-clip ${className}`}
       >
         <div className="flex flex-wrap items-center gap-8">{conteudo}</div>
       </div>
@@ -74,7 +74,7 @@ export function Marquee({
       data-pausar-no-hover={pausarNoHover ? "true" : "false"}
       data-marquee="animado"
       style={estiloRaiz}
-      className={`cr-marquee relative w-full overflow-hidden ${className}`}
+      className={`cr-marquee relative w-full min-w-0 max-w-full overflow-hidden overflow-x-clip ${className}`}
     >
       <style>{KEYFRAMES + pausa}</style>
       <div className="cr-marquee-trilha gap-8" data-marquee-trilha="" style={estiloTrilha}>

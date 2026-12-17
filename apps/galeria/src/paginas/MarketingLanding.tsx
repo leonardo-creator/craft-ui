@@ -45,7 +45,7 @@ function DemoHero() {
   const [efeito, setEfeito] = useState<EfeitoText>("slide-up");
   const [chave, setChave] = useState(0);
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 max-w-full gap-3 overflow-x-clip">
       <div className="flex flex-wrap items-center gap-1.5">
         {EFEITOS.map((e) => (
           <button
@@ -73,7 +73,7 @@ function DemoHero() {
           Reproduzir
         </button>
       </div>
-      <div className="min-w-0 overflow-hidden rounded-md border border-linha">
+      <div className="min-w-0 max-w-full overflow-hidden overflow-x-clip rounded-md border border-linha">
         <HeroTecnico
           key={chave}
           eyebrow="@craft/ui · Plataforma Universal v2.4"
@@ -110,7 +110,7 @@ function DemoTextEffect() {
   const [modo, setModo] = useState<ModoText>("palavra");
   const [chave, setChave] = useState(0);
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 max-w-full gap-3 overflow-x-clip">
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-1">
           {EFEITOS.map((e) => (
@@ -160,7 +160,7 @@ function DemoTextEffect() {
           Reproduzir
         </button>
       </div>
-      <div className="min-h-12 rounded-md border border-linha bg-painel p-4">
+      <div className="min-h-12 min-w-0 max-w-full overflow-x-clip rounded-md border border-linha bg-painel p-4">
         <TextEffect
           key={chave}
           texto="Precisão que escala com a obra."
@@ -205,7 +205,7 @@ function DemoBento() {
 
 function DemoSpotlight() {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid min-w-0 max-w-full gap-4 overflow-x-clip md:grid-cols-2">
       <SpotlightCard className="min-h-[140px]">
         <div className="text-[13px] font-semibold text-texto">SpotlightCard</div>
         <p className="mt-1 text-[12px] leading-relaxed text-texto-2">
@@ -224,7 +224,7 @@ function DemoSpotlight() {
 
 function DemoMarquee() {
   return (
-    <div className="min-w-0 overflow-hidden rounded-md border border-linha bg-painel py-3">
+    <div className="min-w-0 max-w-full overflow-hidden overflow-x-clip rounded-md border border-linha bg-painel py-3">
       <Marquee
         rotulo="Tecnologias da plataforma"
         itens={["React 19", "Tailwind 4", "Base UI", "Motion", "Three.js", "TypeScript", "Vitest", "OKLCH"]}
@@ -235,7 +235,7 @@ function DemoMarquee() {
 
 function DemoMorphing() {
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid min-w-0 max-w-full gap-3 overflow-x-clip md:grid-cols-2">
       <MorphingCard
         titulo="Memorial descritivo"
         resumo="NBR 9050 · acessibilidade"
@@ -259,7 +259,7 @@ function DemoMorphing() {
 function DemoSecaoTransicao() {
   const [chave, setChave] = useState(0);
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 max-w-full gap-3 overflow-x-clip">
       <button
         type="button"
         onClick={() => setChave((k) => k + 1)}
@@ -384,13 +384,13 @@ const CODIGO_PLANOS = `<GradePlanos planos={PLANOS} titulo="Planos" subtitulo="E
 
 export function MarketingLanding() {
   return (
-    <article className="mx-auto w-full max-w-[1180px] px-4 py-8 sm:px-8 sm:py-10">
+    <article className="mx-auto w-full min-w-0 max-w-[1180px] overflow-x-clip px-4 py-8 sm:px-8 sm:py-10">
       <CabecalhoPagina
         sobretitulo="Produto · Marketing & Landing"
         titulo="Landing pages com a mesma base técnica"
         resumo="A camada @craft/ui/marketing traz hero, animação de texto, bento grid, spotlight, marquee, cartão morfológico, transição de seção, planos e tabela comparativa — responsivos e fiéis aos tokens do design system."
       />
-      <div className="mt-8 space-y-8">
+      <div className="mt-8 min-w-0 max-w-full space-y-8 overflow-x-clip">
         <BlocoDemo
           titulo="HeroTecnico + TextEffect"
           descricao="Hero com grade, prévia lateral, CTAs e efeito de entrada no título configurável entre slide-up, blur e fade."
@@ -411,7 +411,7 @@ export function MarketingLanding() {
           descricao="Grade bento responsiva de 1 a 3 colunas e cartões com brilho radial que segue o ponteiro."
           codigo={CODIGO_BENTO}
         >
-          <div className="grid gap-5">
+          <div className="grid min-w-0 max-w-full gap-5 overflow-x-clip">
             <DemoBento />
             <DemoSpotlight />
           </div>
@@ -428,7 +428,7 @@ export function MarketingLanding() {
           descricao="Cartão expansível acessível por teclado e seção que revela com fade/slide-up ao entrar no viewport."
           codigo={CODIGO_MORPH}
         >
-          <div className="grid gap-5">
+          <div className="grid min-w-0 max-w-full gap-5 overflow-x-clip">
             <DemoMorphing />
             <DemoSecaoTransicao />
           </div>
@@ -439,9 +439,9 @@ export function MarketingLanding() {
           codigo={CODIGO_PLANOS}
           previewClassName=""
         >
-          <div className="min-w-0">
+          <div className="min-w-0 max-w-full overflow-x-clip">
             <GradePlanos planos={PLANOS} titulo="Planos da plataforma" subtitulo="Comece grátis e evolua conforme o time cresce." colunas={3} />
-            <div className="border-t border-linha bg-painel p-4 sm:p-5">
+            <div className="min-w-0 max-w-full overflow-x-clip border-t border-linha bg-painel p-4 sm:p-5">
               <TabelaComparativa
                 planos={COLUNAS}
                 recursos={LINHAS}

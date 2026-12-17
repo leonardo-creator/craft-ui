@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "generatedAt": "2026-12-17T00:00:00.000Z",
   "entrypoints": {
     ".": "./src/index.ts",

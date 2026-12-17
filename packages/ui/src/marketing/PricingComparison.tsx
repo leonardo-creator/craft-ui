@@ -165,12 +165,12 @@ export function TabelaComparativa({
   "data-testid": dataTestId,
 }: TabelaComparativaProps) {
   return (
-    <div data-testid={dataTestId} className={`w-full overflow-x-auto ${className}`}>
-      <table className="w-full min-w-[520px] border-collapse text-left text-[12.5px] text-texto">
+    <div data-testid={dataTestId} className={`w-full min-w-0 max-w-full overflow-x-auto ${className}`}>
+      <table className="w-full sm:min-w-[520px] border-collapse text-left text-[12.5px] text-texto">
         <caption className="sr-only">{rotulo}</caption>
         <thead>
           <tr className="border-b border-linha-forte">
-            <th scope="col" className="px-3 py-2.5 text-[11.5px] font-semibold text-texto-2">
+            <th scope="col" className="px-2 py-2.5 text-[11.5px] font-semibold text-texto-2 sm:px-3">
               Recurso
             </th>
             {planos.map((plano) => (
@@ -178,7 +178,7 @@ export function TabelaComparativa({
                 key={plano.id}
                 scope="col"
                 data-destaque={plano.destaque ? "true" : "false"}
-                className={`px-3 py-2.5 text-center text-[11.5px] font-semibold ${
+                className={`px-2 py-2.5 text-center text-[11.5px] font-semibold sm:px-3 ${
                   plano.destaque ? "bg-acento-suave text-acento" : "text-texto-2"
                 }`}
               >
@@ -190,14 +190,14 @@ export function TabelaComparativa({
         <tbody>
           {recursos.map((recurso, indiceLinha) => (
             <tr key={recurso.id ?? indiceLinha} className="border-b border-linha last:border-b-0">
-              <th scope="row" className="px-3 py-2.5 font-normal">
+              <th scope="row" className="px-2 py-2.5 font-normal sm:px-3">
                 <span className="block font-medium text-texto">{recurso.nome}</span>
                 {recurso.descricao && <span className="mt-0.5 block text-[11px] text-texto-3">{recurso.descricao}</span>}
               </th>
               {planos.map((plano) => (
                 <td
                   key={plano.id}
-                  className={`px-3 py-2.5 text-center align-middle ${plano.destaque ? "bg-acento-suave/40" : ""}`}
+                  className={`px-2 py-2.5 text-center align-middle sm:px-3 ${plano.destaque ? "bg-acento-suave/40" : ""}`}
                 >
                   <CelulaValor valor={recurso.valores[plano.id]} />
                 </td>
