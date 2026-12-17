@@ -181,20 +181,43 @@ export function Inicio({ tema, disciplina, definirTema, definirDisciplina }: Pro
   return (
     <article className="mx-auto w-full max-w-[1180px] px-4 py-8 sm:px-8 sm:py-12">
       <section className="border-b border-linha pb-9">
-        <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-acento">@craft/ui · Design System v2</p>
-        <h1 className="titulo-vitrine mt-4 max-w-[23ch] text-[38px] leading-[1.01] font-extrabold text-texto sm:text-[54px] lg:text-[62px]">
-          Interface técnica para as sete disciplinas.
+        <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-acento">@craft/ui · Plataforma Universal v2.4</p>
+        <h1 className="titulo-vitrine mt-4 max-w-[24ch] text-[38px] leading-[1.01] font-extrabold text-texto sm:text-[54px] lg:text-[62px]">
+          Uma base universal para engenharia, produto e IA.
         </h1>
         <p className="mt-5 max-w-[64ch] text-[15px] leading-relaxed text-texto-2 sm:text-[16px]">
-          Uma biblioteca React 19 + Tailwind 4 de componentes densos e precisos — workbench, desenho 2D/3D, formulários de
-          engenharia, tabelas e gráficos — testada contra {CRITERIOS.length} critérios de UI/UX.
+          Biblioteca React 19 + Tailwind 4 em cinco camadas — Core, Motion, App/SaaS &amp; IA, Marketing/Landing e Engenharia —
+          com workbench, canvas 2D/3D, formulários técnicos, gráficos e primitivas acessíveis testadas contra {CRITERIOS.length} critérios de UI/UX.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] text-texto-3">
           <span>React 19</span>
           <span>Tailwind 4</span>
-          <span>Canvas 2D + Three.js</span>
-          <span>134 testes</span>
+          <span>Base UI + Motion</span>
+          <span>v2.4 · 5 camadas</span>
           <span>7 disciplinas</span>
+        </div>
+      </section>
+
+      <section aria-label="Camadas da plataforma" className="mt-8 border-b border-linha pb-8">
+        <p className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-texto-3">Atalhos por camada</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {[
+            { id: "primitivas", camada: "Core", titulo: "Primitivas Base UI", desc: "Popover, Select, Combobox, menus e abas." },
+            { id: "motion", camada: "Motion", titulo: "Motion & Micro-interações", desc: "NumeroAnimado, abas deslizantes e scrubbing." },
+            { id: "app", camada: "App/SaaS", titulo: "App / SaaS & IA", desc: "Sidebar, KPIs, seleção em lote e PromptComposer." },
+            { id: "marketing", camada: "Marketing", titulo: "Marketing & Landing", desc: "Hero, bento, planos e comparação." },
+            { id: "workbench", camada: "Engenharia", titulo: "Workbench", desc: "Ribbon, docks, comandos e tabela de dados." },
+          ].map((atalho) => (
+            <a
+              key={atalho.id}
+              href={`#/${atalho.id}`}
+              className="group min-w-0 rounded-md border border-linha bg-painel p-3 transition-colors hover:border-acento-borda hover:bg-acento-suave/40"
+            >
+              <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-acento">{atalho.camada}</span>
+              <span className="mt-1 block text-[13px] font-semibold text-texto group-hover:text-acento">{atalho.titulo}</span>
+              <span className="mt-1 block text-[11.5px] leading-relaxed text-texto-2">{atalho.desc}</span>
+            </a>
+          ))}
         </div>
       </section>
 

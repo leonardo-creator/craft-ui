@@ -1,25 +1,29 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   Avisos,
+  DENSIDADES,
   DISCIPLINAS,
   Icone,
   METADADOS_DISCIPLINAS,
   aplicarTema,
+  type DensidadeTema,
   type Disciplina,
 } from "@craft/ui";
 import { GRUPOS, ROTAS, rotaPorId, type Tema } from "./rotas";
 
 const CHAVE_TEMA = "galeria:tema";
 const CHAVE_DISCIPLINA = "galeria:disciplina";
+const CHAVE_DENSIDADE = "galeria:densidade";
 
 function lerHash() {
   const id = location.hash.replace("#/", "");
   return rotaPorId(id) ? id : "inicio";
 }
 
-function lerPreferencias(): { tema: Tema; disciplina: Disciplina } {
+function lerPreferencias(): { tema: Tema; disciplina: Disciplina; densidade: DensidadeTema } {
   let tema: Tema = "claro";
   let disciplina: Disciplina = "atlas";
+  let densidade: DensidadeTema = "confortavel";
   try {
     const salvoTema = localStorage.getItem(CHAVE_TEMA);
     if (salvoTema === "claro" || salvoTema === "escuro") tema = salvoTema;
@@ -28,10 +32,14 @@ function lerPreferencias(): { tema: Tema; disciplina: Disciplina } {
     if (salvaDisciplina && (DISCIPLINAS as readonly string[]).includes(salvaDisciplina)) {
       disciplina = salvaDisciplina as Disciplina;
     }
+    const salvaDensidade = localStorage.getItem(CHAVE_DENSIDADE);
+    if (salvaDensidade && (DENSIDADES as readonly string[]).includes(salvaDensidade)) {
+      densidade = salvaDensidade as DensidadeTema;
+    }
   } catch {
     /* sem storage: preferências padrão */
   }
-  return { tema, disciplina };
+  return { tema, disciplina, densidade };
 }
 
 /** Marca da vitrine: prancha quadriculada com diagonal e nós. */
@@ -67,18 +75,19 @@ function IconeLua() {
 export function App() {
   const [prefs] = useState(() => {
     const p = lerPreferencias();
-    if (typeof document !== "undefined") aplicarTema({ modo: p.tema, disciplina: p.disciplina });
+    if (typeof document !== "undefined") aplicarTema({ modo: p.tema, disciplina: p.disciplina, densidade: p.densidade });
     return p;
   });
   const [tema, setTemaEstado] = useState<Tema>(prefs.tema);
   const [disciplina, setDisciplinaEstado] = useState<Disciplina>(prefs.disciplina);
+  const [densidade, setDensidadeEstado] = useState<DensidadeTema>(prefs.densidade);
   const [pag, setPag] = useState(lerHash);
   const [aberto, setAberto] = useState(false);
   const [filtro, setFiltro] = useState("");
   const busca = useRef<HTMLInputElement>(null);
 
   const definirTema = (novo: Tema) => {
-    aplicarTema({ modo: novo, disciplina });
+    aplicarTema({ modo: novo, disciplina, densidade });
     try {
       localStorage.setItem(CHAVE_TEMA, novo);
     } catch {
@@ -88,13 +97,23 @@ export function App() {
   };
 
   const definirDisciplina = (nova: Disciplina) => {
-    aplicarTema({ modo: tema, disciplina: nova });
+    aplicarTema({ modo: tema, disciplina: nova, densidade });
     try {
       localStorage.setItem(CHAVE_DISCIPLINA, nova);
     } catch {
       /* ok */
     }
     setDisciplinaEstado(nova);
+  };
+
+  const definirDensidade = (nova: DensidadeTema) => {
+    aplicarTema({ modo: tema, disciplina, densidade: nova });
+    try {
+      localStorage.setItem(CHAVE_DENSIDADE, nova);
+    } catch {
+      /* ok */
+    }
+    setDensidadeEstado(nova);
   };
 
   useEffect(() => {
@@ -171,7 +190,7 @@ export function App() {
           <Marca />
           <span className="hidden flex-col leading-none sm:flex">
             <span className="titulo-vitrine text-[14px] font-bold">craft/ui</span>
-            <span className="mt-0.5 font-mono text-[9.5px] text-texto-3">Design System v2</span>
+            <span className="mt-0.5 font-mono text-[9.5px] text-texto-3">Design System Universal</span>
           </span>
         </a>
 
@@ -199,6 +218,26 @@ export function App() {
         </label>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <label
+            className="relative hidden h-8 items-center gap-1.5 rounded-md border border-linha bg-painel-2 px-2 focus-within:border-acento sm:flex"
+            title="Densidade da interface — compacta, confortavel ou editorial"
+          >
+            <span className="pointer-events-none font-mono text-[10px] uppercase tracking-wide text-texto-3">Den</span>
+            <select
+              aria-label="Densidade"
+              value={densidade}
+              onChange={(e) => definirDensidade(e.target.value as DensidadeTema)}
+              className="w-[86px] cursor-pointer appearance-none truncate bg-transparent pr-4 text-[12px] font-medium text-texto outline-none"
+            >
+              {DENSIDADES.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            <Icone nome="setaBaixo" tamanho={12} className="pointer-events-none absolute right-1.5 text-texto-3" />
+          </label>
+
           <div role="group" aria-label="Tema" className="flex h-8 overflow-hidden rounded-md border border-linha bg-painel-2">
             <button
               type="button"
@@ -270,7 +309,7 @@ export function App() {
             <Marca />
             <span>
               <span className="titulo-vitrine block text-[15px] leading-tight font-bold">craft/ui</span>
-              <span className="block font-mono text-[9.5px] text-texto-3">Design System v2</span>
+              <span className="block font-mono text-[9.5px] text-texto-3">Design System Universal</span>
             </span>
           </a>
 
@@ -322,7 +361,7 @@ export function App() {
           </nav>
 
           <div className="flex items-center justify-between border-t border-linha px-4 py-2.5 font-mono text-[10.5px] text-texto-3">
-            <span>@craft/ui · v2</span>
+            <span>@craft/ui · v2.4</span>
             <a href="https://github.com/leonardo-creator/craft-ui" target="_blank" rel="noreferrer" className="hover:text-acento">
               GitHub
             </a>
