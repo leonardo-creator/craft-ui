@@ -1314,6 +1314,179 @@
       "snippet": "<TabelaComparativa />"
     },
     {
+      "name": "BorderBeam",
+      "entrypoint": "marketing",
+      "category": "Design Engineering",
+      "description": "Feixe luminoso animado percorrendo continuamente a borda de um container relative overflow-hidden.",
+      "props": [
+        "tamanho",
+        "duracao",
+        "atraso",
+        "espessura",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento",
+        "--cr-contexto",
+        "--cr-acento-borda"
+      ],
+      "snippet": "<div className=\"relative overflow-hidden\"><BorderBeam /></div>"
+    },
+    {
+      "name": "AuroraBackground",
+      "entrypoint": "marketing",
+      "category": "Design Engineering",
+      "description": "Fundo editorial com camadas de glow OKLCH animadas e grade fina com máscara radial.",
+      "props": [
+        "children",
+        "intensidade",
+        "grade",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento",
+        "--cr-contexto",
+        "--cr-grade-fina",
+        "--cr-fundo"
+      ],
+      "snippet": "<AuroraBackground intensidade=\"media\" grade><section>Conteúdo</section></AuroraBackground>"
+    },
+    {
+      "name": "MagneticButton",
+      "entrypoint": "marketing",
+      "category": "Design Engineering",
+      "description": "Botão magnético que segue o ponteiro com física de mola e variantes primario, secundario e vidro.",
+      "props": [
+        "children",
+        "variante",
+        "intensidade",
+        "onClick",
+        "href",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento",
+        "--cr-contexto",
+        "--cr-dur-base",
+        "--cr-ease-spring-gentle"
+      ],
+      "snippet": "<MagneticButton variante=\"primario\">Começar</MagneticButton>"
+    },
+    {
+      "name": "ShimmerButton",
+      "entrypoint": "marketing",
+      "category": "Design Engineering",
+      "description": "Botão CTA com feixe de brilho especular periódico e highlight de 1px no topo.",
+      "props": [
+        "children",
+        "onClick",
+        "href",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento",
+        "--cr-acento-texto",
+        "--cr-dur-base",
+        "--cr-ease-out"
+      ],
+      "snippet": "<ShimmerButton>Assinar agora</ShimmerButton>"
+    },
+    {
+      "name": "DockMacOS",
+      "entrypoint": "marketing",
+      "category": "Design Engineering",
+      "description": "Barra dock flutuante estilo macOS com ampliação por proximidade, tooltip e indicador de item ativo.",
+      "props": [
+        "itens",
+        "rotulo",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento",
+        "--cr-linha",
+        "--cr-painel",
+        "--cr-ease-spring-gentle"
+      ],
+      "snippet": "<DockMacOS itens={[{ id: \"inicio\", rotulo: \"Início\", icone: <span /> }]} />"
+    },
+    {
+      "name": "TiltCard",
+      "entrypoint": "marketing",
+      "category": "Design Engineering",
+      "description": "Cartão com inclinação 3D perspectiva acompanhando o cursor e reflexo especular radial sutil.",
+      "props": [
+        "children",
+        "anguloMax",
+        "brilho",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento-borda",
+        "--cr-acento-texto",
+        "--cr-dur-micro",
+        "--cr-ease-out"
+      ],
+      "snippet": "<TiltCard anguloMax={10}><p>Conteúdo</p></TiltCard>"
+    },
+    {
+      "name": "AnimatedBeam",
+      "entrypoint": "marketing",
+      "category": "Design Engineering",
+      "description": "Visualização SVG interativa de arquitetura com nó central e feixes animados em curvas Bézier.",
+      "props": [
+        "centro",
+        "esquerda",
+        "direita",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento",
+        "--cr-contexto",
+        "--cr-linha-forte"
+      ],
+      "snippet": "<AnimatedBeam centro={{ rotulo: \"API\" }} esquerda={[]} direita={[]} />"
+    },
+    {
+      "name": "OrbitingBadges",
+      "entrypoint": "marketing",
+      "category": "Design Engineering",
+      "description": "Anéis orbitais concêntricos ao redor de um núcleo com badges em contra-rotação suave.",
+      "props": [
+        "centro",
+        "interno",
+        "externo",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento-borda",
+        "--cr-linha",
+        "--cr-linha-forte",
+        "--cr-painel"
+      ],
+      "snippet": "<OrbitingBadges centro={<>Núcleo</>} interno={[\"React\"]} externo={[\"TypeScript\"]} />"
+    },
+    {
+      "name": "MorphingDialog",
+      "entrypoint": "marketing",
+      "category": "Design Engineering",
+      "description": "Cartão gatilho que expande para um diálogo centralizado com backdrop blur, Escape e clique fora.",
+      "props": [
+        "titulo",
+        "subtitulo",
+        "tag",
+        "resumo",
+        "detalhe",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-lenta",
+        "--cr-ease-spring-gentle",
+        "--cr-linha",
+        "--cr-painel"
+      ],
+      "snippet": "<MorphingDialog titulo=\"Detalhe\" resumo=\"Resumo\" detalhe={<p>Conteúdo</p>} />"
+    },
+    {
       "name": "InputEngenharia",
       "entrypoint": "engineering",
       "category": "Primitiva",
