@@ -13,7 +13,8 @@
     "./marketing": "./src/marketing/index.ts",
     "./engineering": "./src/engineering/index.ts",
     "./viewport": "./src/viewport/index.ts",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./registry.json": "./registry.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",

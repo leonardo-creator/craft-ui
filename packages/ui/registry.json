@@ -1,0 +1,2150 @@
+{
+  "version": "2.3.0",
+  "generatedAt": "2026-12-17T00:00:00.000Z",
+  "entrypoints": {
+    ".": "./src/index.ts",
+    "./core": "./src/core/index.ts",
+    "./app": "./src/app/index.ts",
+    "./motion": "./src/motion/index.ts",
+    "./marketing": "./src/marketing/index.ts",
+    "./engineering": "./src/engineering/index.ts",
+    "./viewport": "./src/viewport/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./registry.json": "./registry.json"
+  },
+  "tokens": {
+    "prefix": "--cr-",
+    "colorSpace": "oklch",
+    "themes": {
+      "tema": [
+        "claro",
+        "escuro"
+      ],
+      "disciplina": [
+        "krono",
+        "atlas",
+        "hefesto",
+        "nereu",
+        "styx",
+        "metis",
+        "ares"
+      ],
+      "produto": [
+        "neutro",
+        "esmeralda",
+        "indigo",
+        "ambar",
+        "grafite"
+      ],
+      "densidade": [
+        "compacta",
+        "confortavel",
+        "editorial"
+      ],
+      "motion": [
+        "normal",
+        "reduzido"
+      ]
+    },
+    "motion": {
+      "functional": [
+        "--cr-dur-micro",
+        "--cr-dur-base"
+      ],
+      "showcase": [
+        "--cr-dur-lenta",
+        "--cr-dur-vitrine"
+      ],
+      "easings": [
+        "--cr-ease-out",
+        "--cr-ease-spring-snappy",
+        "--cr-ease-spring-gentle"
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Icone",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Ícones de traço único (24×24, stroke = currentColor). Um conjunto só para",
+      "props": [
+        "nome",
+        "tamanho",
+        "colorido",
+        "resto"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Icone />"
+    },
+    {
+      "name": "Campo",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Peças de formulário. Regra: rótulo à esquerda em coluna fixa, valor à",
+      "props": [
+        "rotulo",
+        "ajuda",
+        "norma",
+        "children"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Campo />"
+    },
+    {
+      "name": "GrupoCampos",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Peças de formulário. Regra: rótulo à esquerda em coluna fixa, valor à",
+      "props": [
+        "titulo",
+        "children"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<GrupoCampos />"
+    },
+    {
+      "name": "Selecao",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Peças de formulário. Regra: rótulo à esquerda em coluna fixa, valor à",
+      "props": [
+        "opcoes",
+        "className",
+        "resto"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Selecao />"
+    },
+    {
+      "name": "Alternar",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Peças de formulário. Regra: rótulo à esquerda em coluna fixa, valor à",
+      "props": [
+        "marcado",
+        "onChange",
+        "rotulo"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Alternar />"
+    },
+    {
+      "name": "Segmentado",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Peças de formulário. Regra: rótulo à esquerda em coluna fixa, valor à",
+      "props": [
+        "valor",
+        "opcoes",
+        "onChange",
+        "rotulo"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Segmentado />"
+    },
+    {
+      "name": "Botao",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Peças de formulário. Regra: rótulo à esquerda em coluna fixa, valor à",
+      "props": [
+        "variante",
+        "icone",
+        "children",
+        "className",
+        "resto"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Botao />"
+    },
+    {
+      "name": "Avisos",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Avisos (toast) — retorno de ação que não interrompe o trabalho.",
+      "props": [],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Avisos />"
+    },
+    {
+      "name": "Dialogo",
+      "entrypoint": "core",
+      "category": "Overlay",
+      "description": "Diálogo único — substitui ~129 modais feitos à mão (`fixed inset-0` em",
+      "props": [
+        "aberto",
+        "titulo",
+        "subtitulo",
+        "children",
+        "onFechar",
+        "onConfirmar",
+        "rotuloConfirmar",
+        "rotuloCancelar",
+        "erro",
+        "largura"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Dialogo />"
+    },
+    {
+      "name": "Etiqueta",
+      "entrypoint": "core",
+      "category": "App",
+      "description": "Retorno em linha: Etiqueta (status), Destaque (aviso fixo na página),",
+      "props": [
+        "tom",
+        "children",
+        "ponto"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Etiqueta />"
+    },
+    {
+      "name": "Destaque",
+      "entrypoint": "core",
+      "category": "App",
+      "description": "Retorno em linha: Etiqueta (status), Destaque (aviso fixo na página),",
+      "props": [
+        "tipo",
+        "titulo",
+        "children",
+        "acao",
+        "onFechar"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Destaque />"
+    },
+    {
+      "name": "EstadoVazio",
+      "entrypoint": "core",
+      "category": "App",
+      "description": "Retorno em linha: Etiqueta (status), Destaque (aviso fixo na página),",
+      "props": [
+        "icone",
+        "titulo",
+        "children",
+        "acao"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<EstadoVazio />"
+    },
+    {
+      "name": "Esqueleto",
+      "entrypoint": "core",
+      "category": "App",
+      "description": "Retorno em linha: Etiqueta (status), Destaque (aviso fixo na página),",
+      "props": [
+        "largura",
+        "altura",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Esqueleto />"
+    },
+    {
+      "name": "Abas",
+      "entrypoint": "core",
+      "category": "App",
+      "description": "Navegar em listas: Abas, BarraFiltros (busca + filtros ativos) e Paginacao.",
+      "props": [
+        "abas",
+        "valor",
+        "onChange",
+        "rotulo",
+        "children"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Abas />"
+    },
+    {
+      "name": "BarraFiltros",
+      "entrypoint": "core",
+      "category": "App",
+      "description": "Navegar em listas: Abas, BarraFiltros (busca + filtros ativos) e Paginacao.",
+      "props": [
+        "busca",
+        "onBusca",
+        "placeholder",
+        "filtros",
+        "onRemover",
+        "onLimpar",
+        "total",
+        "children"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<BarraFiltros />"
+    },
+    {
+      "name": "Paginacao",
+      "entrypoint": "core",
+      "category": "App",
+      "description": "Navegar em listas: Abas, BarraFiltros (busca + filtros ativos) e Paginacao.",
+      "props": [
+        "pagina",
+        "porPagina",
+        "total",
+        "onChange"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Paginacao />"
+    },
+    {
+      "name": "Popover",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Conteudo do botao que abre o popover.",
+      "props": [
+        "gatilho",
+        "children",
+        "aberto",
+        "aoAlterarAbertura",
+        "lado",
+        "alinhamento",
+        "ancora",
+        "rotulo",
+        "className",
+        "classNameGatilho"
+      ],
+      "tokensUsed": [
+        "--cr-filtro",
+        "--cr-dur-micro",
+        "--cr-dur-base",
+        "--cr-ease-out"
+      ],
+      "snippet": "<Popover />"
+    },
+    {
+      "name": "Tooltip",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Tempo de espera para abrir (ms).",
+      "props": [
+        "conteudo",
+        "children",
+        "atalho",
+        "lado",
+        "alinhamento",
+        "atraso",
+        "className",
+        "classNameGatilho"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro",
+        "--cr-dur-base",
+        "--cr-ease-out"
+      ],
+      "snippet": "<Tooltip />"
+    },
+    {
+      "name": "ProvedorTooltip",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Tempo de espera para abrir (ms).",
+      "props": [
+        "children",
+        "atraso",
+        "atrasoFechar",
+        "tempo"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro",
+        "--cr-dur-base",
+        "--cr-ease-out"
+      ],
+      "snippet": "<ProvedorTooltip />"
+    },
+    {
+      "name": "Select",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Componente Select do entrypoint core.",
+      "props": [
+        "opcoes",
+        "valor",
+        "valorInicial",
+        "onChange",
+        "placeholder",
+        "rotulo",
+        "ariaLabel",
+        "erro",
+        "desabilitado",
+        "id"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro",
+        "--cr-dur-base",
+        "--cr-ease-out"
+      ],
+      "snippet": "<Select />"
+    },
+    {
+      "name": "Combobox",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Componente Combobox do entrypoint core.",
+      "props": [],
+      "tokensUsed": [
+        "--cr-dur-micro",
+        "--cr-dur-base",
+        "--cr-ease-out"
+      ],
+      "snippet": "<Combobox />"
+    },
+    {
+      "name": "ContextMenu",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Renderiza um separador no lugar do item.",
+      "props": [
+        "children",
+        "itens",
+        "rotulo",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro",
+        "--cr-dur-base",
+        "--cr-ease-out"
+      ],
+      "snippet": "<ContextMenu />"
+    },
+    {
+      "name": "MenuDropdown",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Renderiza um separador no lugar do item.",
+      "props": [
+        "gatilho",
+        "itens",
+        "rotulo",
+        "alinhamento",
+        "desabilitado",
+        "className",
+        "classNameGatilho"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro",
+        "--cr-dur-base",
+        "--cr-ease-out"
+      ],
+      "snippet": "<MenuDropdown />"
+    },
+    {
+      "name": "Tabs",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Componente Tabs do entrypoint core.",
+      "props": [
+        "abas",
+        "valor",
+        "valorInicial",
+        "onChange",
+        "variante",
+        "orientacao",
+        "ariaLabel",
+        "className",
+        "classNamePainel"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro",
+        "--cr-dur-base",
+        "--cr-ease-spring-snappy"
+      ],
+      "snippet": "<Tabs />"
+    },
+    {
+      "name": "CampoTexto",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Componente CampoTexto do entrypoint core.",
+      "props": [
+        "rotulo",
+        "ajuda",
+        "erro",
+        "adaptativo",
+        "contador",
+        "className",
+        "classNameCampo",
+        "id",
+        "value",
+        "defaultValue"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro"
+      ],
+      "snippet": "<CampoTexto />"
+    },
+    {
+      "name": "AreaTexto",
+      "entrypoint": "core",
+      "category": "Primitiva",
+      "description": "Componente AreaTexto do entrypoint core.",
+      "props": [
+        "rotulo",
+        "ajuda",
+        "erro",
+        "adaptativo",
+        "minLinhas",
+        "maxAltura",
+        "contador",
+        "className",
+        "classNameCampo",
+        "id"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro"
+      ],
+      "snippet": "<AreaTexto />"
+    },
+    {
+      "name": "CraftMotionProvider",
+      "entrypoint": "motion",
+      "category": "Motion",
+      "description": "Componente CraftMotionProvider do entrypoint motion.",
+      "props": [
+        "children",
+        "transicao"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<CraftMotionProvider />"
+    },
+    {
+      "name": "NumeroAnimado",
+      "entrypoint": "motion",
+      "category": "Motion",
+      "description": "Componente NumeroAnimado do entrypoint motion.",
+      "props": [
+        "valor",
+        "prefixo",
+        "sufixo",
+        "unidade",
+        "casasDecimais",
+        "locales",
+        "format",
+        "className",
+        "title"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<NumeroAnimado />"
+    },
+    {
+      "name": "IndicadorAbaDeslizante",
+      "entrypoint": "motion",
+      "category": "Motion",
+      "description": "Índice da aba ativa (0-based). Valores fora da faixa são limitados.",
+      "props": [
+        "indice",
+        "total",
+        "className",
+        "style"
+      ],
+      "tokensUsed": [
+        "--cr-dur-base",
+        "--cr-ease-spring-snappy"
+      ],
+      "snippet": "<IndicadorAbaDeslizante />"
+    },
+    {
+      "name": "Etiqueta",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Retorno em linha: Etiqueta (status), Destaque (aviso fixo na página),",
+      "props": [
+        "tom",
+        "children",
+        "ponto"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Etiqueta />"
+    },
+    {
+      "name": "Destaque",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Retorno em linha: Etiqueta (status), Destaque (aviso fixo na página),",
+      "props": [
+        "tipo",
+        "titulo",
+        "children",
+        "acao",
+        "onFechar"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Destaque />"
+    },
+    {
+      "name": "EstadoVazio",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Retorno em linha: Etiqueta (status), Destaque (aviso fixo na página),",
+      "props": [
+        "icone",
+        "titulo",
+        "children",
+        "acao"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<EstadoVazio />"
+    },
+    {
+      "name": "Esqueleto",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Retorno em linha: Etiqueta (status), Destaque (aviso fixo na página),",
+      "props": [
+        "largura",
+        "altura",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Esqueleto />"
+    },
+    {
+      "name": "Abas",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Navegar em listas: Abas, BarraFiltros (busca + filtros ativos) e Paginacao.",
+      "props": [
+        "abas",
+        "valor",
+        "onChange",
+        "rotulo",
+        "children"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Abas />"
+    },
+    {
+      "name": "BarraFiltros",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Navegar em listas: Abas, BarraFiltros (busca + filtros ativos) e Paginacao.",
+      "props": [
+        "busca",
+        "onBusca",
+        "placeholder",
+        "filtros",
+        "onRemover",
+        "onLimpar",
+        "total",
+        "children"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<BarraFiltros />"
+    },
+    {
+      "name": "Paginacao",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Navegar em listas: Abas, BarraFiltros (busca + filtros ativos) e Paginacao.",
+      "props": [
+        "pagina",
+        "porPagina",
+        "total",
+        "onChange"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Paginacao />"
+    },
+    {
+      "name": "Indicador",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Indicador (KPI) — número principal, unidade, variação contra o período anterior",
+      "props": [
+        "rotulo",
+        "valor",
+        "unidade",
+        "casas",
+        "anterior",
+        "melhorQuando",
+        "comparadoA",
+        "serie",
+        "ajuda",
+        "onClick"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Indicador />"
+    },
+    {
+      "name": "CampoSenha",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Acesso: CampoSenha (mostrar/ocultar, Caps Lock, força) e FormularioAcesso (entrar).",
+      "props": [
+        "mostrarForca",
+        "className",
+        "resto"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<CampoSenha />"
+    },
+    {
+      "name": "FormularioAcesso",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Acesso: CampoSenha (mostrar/ocultar, Caps Lock, força) e FormularioAcesso (entrar).",
+      "props": [
+        "titulo",
+        "subtitulo",
+        "marca",
+        "rotuloUsuario",
+        "tipoUsuario",
+        "onEntrar",
+        "erro",
+        "carregando",
+        "esqueci",
+        "rodape"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<FormularioAcesso />"
+    },
+    {
+      "name": "EnvioArquivo",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "EnvioArquivo — área de soltar + botão, valida formato/tamanho na hora e lista",
+      "props": [
+        "aceitar",
+        "maxBytes",
+        "multiplo",
+        "instrucao",
+        "ajuda",
+        "arquivos",
+        "onChange"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<EnvioArquivo />"
+    },
+    {
+      "name": "Assistente",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Fluxos guiados: Assistente (passos), Acordeao (perguntas/seções recolhíveis),",
+      "props": [
+        "passos",
+        "onConcluir",
+        "rotuloConcluir"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Assistente />"
+    },
+    {
+      "name": "Acordeao",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Fluxos guiados: Assistente (passos), Acordeao (perguntas/seções recolhíveis),",
+      "props": [
+        "itens",
+        "multiplo",
+        "abertosIniciais"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Acordeao />"
+    },
+    {
+      "name": "LinhaDoTempo",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Fluxos guiados: Assistente (passos), Acordeao (perguntas/seções recolhíveis),",
+      "props": [
+        "eventos",
+        "hoje"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<LinhaDoTempo />"
+    },
+    {
+      "name": "CartaoQuestao",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "CartaoQuestao — enunciado, alternativas A–E e correção na hora.",
+      "props": [
+        "cabecalho",
+        "enunciado",
+        "alternativas",
+        "correta",
+        "onResponder",
+        "explicacao",
+        "rodape"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<CartaoQuestao />"
+    },
+    {
+      "name": "TabelaDados",
+      "entrypoint": "app",
+      "category": "Tabela",
+      "description": "Tabela de dados — base para resultados, quantitativos, FlexTables,",
+      "props": [
+        "colunas",
+        "linhas",
+        "onEditar",
+        "destaque",
+        "selecionada",
+        "onSelecionar",
+        "altura",
+        "agruparPor",
+        "aoSelecionar",
+        "aoEditarLinha"
+      ],
+      "tokensUsed": [
+        "--cr-alerta",
+        "--cr-erro"
+      ],
+      "snippet": "<TabelaDados />"
+    },
+    {
+      "name": "QuadroKanban",
+      "entrypoint": "app",
+      "category": "Tabela",
+      "description": "Quadro Kanban — fluxo de trabalho por colunas (ex.: revisão de memoriais,",
+      "props": [
+        "colunas",
+        "cartoes",
+        "onMover"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<QuadroKanban />"
+    },
+    {
+      "name": "BarraAcoesFlutuante",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente BarraAcoesFlutuante do entrypoint app.",
+      "props": [
+        "contagem",
+        "acoes",
+        "aoLimpar",
+        "rotulo",
+        "rotuloSelecao",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-base",
+        "--cr-ease-out",
+        "--cr-dur-micro"
+      ],
+      "snippet": "<BarraAcoesFlutuante />"
+    },
+    {
+      "name": "Editable",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente Editable do entrypoint app.",
+      "props": [
+        "valor",
+        "onConfirmar",
+        "validar",
+        "rotulo",
+        "placeholder",
+        "editavel",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro"
+      ],
+      "snippet": "<Editable />"
+    },
+    {
+      "name": "SegmentedControl",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente SegmentedControl do entrypoint app.",
+      "props": [
+        "valor",
+        "opcoes",
+        "onChange",
+        "tamanho",
+        "rotulo",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-base",
+        "--cr-ease-out",
+        "--cr-dur-micro"
+      ],
+      "snippet": "<SegmentedControl />"
+    },
+    {
+      "name": "DateRangePicker",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente DateRangePicker do entrypoint app.",
+      "props": [
+        "valor",
+        "valorInicial",
+        "onChange",
+        "presets",
+        "rotulo",
+        "placeholder",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro"
+      ],
+      "snippet": "<DateRangePicker />"
+    },
+    {
+      "name": "TimePicker",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente TimePicker do entrypoint app.",
+      "props": [
+        "valor",
+        "valorInicial",
+        "onChange",
+        "passo",
+        "rotulo",
+        "disabled",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro"
+      ],
+      "snippet": "<TimePicker />"
+    },
+    {
+      "name": "Dropzone",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente Dropzone do entrypoint app.",
+      "props": [
+        "aceitar",
+        "maxBytes",
+        "arquivos",
+        "onChange",
+        "multiplo",
+        "instrucao",
+        "ajuda",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-base",
+        "--cr-ease-out",
+        "--cr-dur-micro"
+      ],
+      "snippet": "<Dropzone />"
+    },
+    {
+      "name": "Stepper",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente Stepper do entrypoint app.",
+      "props": [
+        "etapas",
+        "estadoAtual",
+        "orientacao",
+        "navegavel",
+        "onEtapa",
+        "rotulo",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro"
+      ],
+      "snippet": "<Stepper />"
+    },
+    {
+      "name": "BadgeOverflow",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente BadgeOverflow do entrypoint app.",
+      "props": [
+        "itens",
+        "maxVisiveis",
+        "rotulo",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<BadgeOverflow />"
+    },
+    {
+      "name": "StatCard",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente StatCard do entrypoint app.",
+      "props": [
+        "rotulo",
+        "valor",
+        "unidade",
+        "casas",
+        "anterior",
+        "melhorQuando",
+        "comparadoA",
+        "serie",
+        "icone",
+        "ajuda"
+      ],
+      "tokensUsed": [
+        "--cr-dur-micro"
+      ],
+      "snippet": "<StatCard />"
+    },
+    {
+      "name": "AppShell",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente AppShell do entrypoint app.",
+      "props": [
+        "itens",
+        "children",
+        "titulo",
+        "iconeTitulo",
+        "breadcrumbs",
+        "acoes",
+        "atalhoColapsar",
+        "colapsadaInicial",
+        "ariaLabel",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-base",
+        "--cr-ease-out",
+        "--cr-dur-micro"
+      ],
+      "snippet": "<AppShell />"
+    },
+    {
+      "name": "SidebarNav",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente SidebarNav do entrypoint app.",
+      "props": [
+        "itens",
+        "titulo",
+        "iconeTitulo",
+        "recolhida",
+        "onAlternarRecolher",
+        "ariaLabel",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-base",
+        "--cr-ease-out",
+        "--cr-dur-micro"
+      ],
+      "snippet": "<SidebarNav />"
+    },
+    {
+      "name": "PromptComposer",
+      "entrypoint": "app",
+      "category": "App",
+      "description": "Componente PromptComposer do entrypoint app.",
+      "props": [
+        "valor",
+        "valorInicial",
+        "onChange",
+        "onEnviar",
+        "carregando",
+        "onParar",
+        "modos",
+        "modo",
+        "modoInicial",
+        "onModoChange"
+      ],
+      "tokensUsed": [
+        "--cr-dur-base",
+        "--cr-dur-micro"
+      ],
+      "snippet": "<PromptComposer />"
+    },
+    {
+      "name": "TextEffect",
+      "entrypoint": "marketing",
+      "category": "Vitrine",
+      "description": "Componente TextEffect do entrypoint marketing.",
+      "props": [
+        "texto",
+        "efeito",
+        "modo",
+        "atraso",
+        "intervalo",
+        "duracao",
+        "as",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-ease-out"
+      ],
+      "snippet": "<TextEffect />"
+    },
+    {
+      "name": "HeroTecnico",
+      "entrypoint": "marketing",
+      "category": "Vitrine",
+      "description": "Componente HeroTecnico do entrypoint marketing.",
+      "props": [
+        "eyebrow",
+        "titulo",
+        "subtitulo",
+        "ctaPrimario",
+        "ctaSecundario",
+        "previa",
+        "previaPosicao",
+        "grade",
+        "efeitoTitulo",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-grade-fina",
+        "--cr-densidade-espaco"
+      ],
+      "snippet": "<HeroTecnico />"
+    },
+    {
+      "name": "BentoGrid",
+      "entrypoint": "marketing",
+      "category": "Vitrine",
+      "description": "Componente BentoGrid do entrypoint marketing.",
+      "props": [
+        "children",
+        "className",
+        "resto"
+      ],
+      "tokensUsed": [
+        "--cr-dur-lenta",
+        "--cr-ease-out"
+      ],
+      "snippet": "<BentoGrid />"
+    },
+    {
+      "name": "BentoCard",
+      "entrypoint": "marketing",
+      "category": "Vitrine",
+      "description": "Componente BentoCard do entrypoint marketing.",
+      "props": [
+        "titulo",
+        "descricao",
+        "icone",
+        "children",
+        "colSpan",
+        "rowSpan",
+        "interativo",
+        "onClick",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-lenta",
+        "--cr-ease-out"
+      ],
+      "snippet": "<BentoCard />"
+    },
+    {
+      "name": "SpotlightCard",
+      "entrypoint": "marketing",
+      "category": "Vitrine",
+      "description": "Componente SpotlightCard do entrypoint marketing.",
+      "props": [
+        "children",
+        "raio",
+        "className",
+        "onPointerMove",
+        "resto"
+      ],
+      "tokensUsed": [
+        "--cr-dur-lenta",
+        "--cr-ease-out",
+        "--cr-acento"
+      ],
+      "snippet": "<SpotlightCard />"
+    },
+    {
+      "name": "Marquee",
+      "entrypoint": "marketing",
+      "category": "Vitrine",
+      "description": "Componente Marquee do entrypoint marketing.",
+      "props": [
+        "children",
+        "itens",
+        "direcao",
+        "velocidade",
+        "pausarNoHover",
+        "rotulo",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-marquee-dur"
+      ],
+      "snippet": "<Marquee />"
+    },
+    {
+      "name": "MorphingCard",
+      "entrypoint": "marketing",
+      "category": "Vitrine",
+      "description": "Componente MorphingCard do entrypoint marketing.",
+      "props": [
+        "titulo",
+        "resumo",
+        "detalhe",
+        "icone",
+        "abertoInicial",
+        "onAbrirChange",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-dur-lenta",
+        "--cr-ease-out"
+      ],
+      "snippet": "<MorphingCard />"
+    },
+    {
+      "name": "SecaoTransicao",
+      "entrypoint": "marketing",
+      "category": "Vitrine",
+      "description": "Componente SecaoTransicao do entrypoint marketing.",
+      "props": [
+        "children",
+        "efeito",
+        "atraso",
+        "rotulo",
+        "className",
+        "id"
+      ],
+      "tokensUsed": [
+        "--cr-dur-vitrine",
+        "--cr-ease-out"
+      ],
+      "snippet": "<SecaoTransicao />"
+    },
+    {
+      "name": "GradePlanos",
+      "entrypoint": "marketing",
+      "category": "Vitrine",
+      "description": "Componente GradePlanos do entrypoint marketing.",
+      "props": [
+        "planos",
+        "titulo",
+        "subtitulo",
+        "colunas",
+        "className",
+        "id"
+      ],
+      "tokensUsed": [
+        "--cr-densidade-espaco"
+      ],
+      "snippet": "<GradePlanos />"
+    },
+    {
+      "name": "TabelaComparativa",
+      "entrypoint": "marketing",
+      "category": "Vitrine",
+      "description": "Componente TabelaComparativa do entrypoint marketing.",
+      "props": [
+        "planos",
+        "recursos",
+        "rotulo",
+        "legenda",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-densidade-espaco"
+      ],
+      "snippet": "<TabelaComparativa />"
+    },
+    {
+      "name": "InputEngenharia",
+      "entrypoint": "engineering",
+      "category": "Primitiva",
+      "description": "Input de engenharia — portado da BASE COMUM A (frentes 01/04/05) e",
+      "props": [
+        "valor",
+        "onChange",
+        "onCancelar",
+        "onNavegar",
+        "unidadeCampo",
+        "sufixo",
+        "min",
+        "max",
+        "passo",
+        "arrastavel"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<InputEngenharia />"
+    },
+    {
+      "name": "GradePropriedades",
+      "entrypoint": "engineering",
+      "category": "Primitiva",
+      "description": "Grade de propriedades nome/valor (lacuna L10) — painel lateral denso no",
+      "props": [
+        "campos",
+        "valores",
+        "onGravar",
+        "erros",
+        "editavel"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<GradePropriedades />"
+    },
+    {
+      "name": "IndicadorCalculo",
+      "entrypoint": "engineering",
+      "category": "Primitiva",
+      "description": "Indicador de cálculo — o feedback do motor de análise que faltava na barra",
+      "props": [
+        "estado",
+        "progresso",
+        "onCancelar",
+        "mensagemErro",
+        "titulo"
+      ],
+      "tokensUsed": [
+        "--cr-alerta",
+        "--cr-dur-base",
+        "--cr-ease-spring-snappy",
+        "--cr-dur-micro",
+        "--cr-ease-out",
+        "--cr-linha",
+        "--cr-acento",
+        "--cr-linha-forte"
+      ],
+      "snippet": "<IndicadorCalculo />"
+    },
+    {
+      "name": "Spinner",
+      "entrypoint": "engineering",
+      "category": "Primitiva",
+      "description": "Indicador de cálculo — o feedback do motor de análise que faltava na barra",
+      "props": [
+        "tamanho",
+        "rotulo",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-alerta",
+        "--cr-dur-base",
+        "--cr-ease-spring-snappy",
+        "--cr-dur-micro",
+        "--cr-ease-out",
+        "--cr-linha",
+        "--cr-acento",
+        "--cr-linha-forte"
+      ],
+      "snippet": "<Spinner />"
+    },
+    {
+      "name": "TelaCarregamento",
+      "entrypoint": "engineering",
+      "category": "Primitiva",
+      "description": "Indicador de cálculo — o feedback do motor de análise que faltava na barra",
+      "props": [
+        "titulo",
+        "subtitulo",
+        "tamanho"
+      ],
+      "tokensUsed": [
+        "--cr-alerta",
+        "--cr-dur-base",
+        "--cr-ease-spring-snappy",
+        "--cr-dur-micro",
+        "--cr-ease-out",
+        "--cr-linha",
+        "--cr-acento",
+        "--cr-linha-forte"
+      ],
+      "snippet": "<TelaCarregamento />"
+    },
+    {
+      "name": "BotaoComando",
+      "entrypoint": "engineering",
+      "category": "Comandos",
+      "description": "Botão que só conhece o id do comando — rótulo, ícone, atalho e estado vêm do registro.",
+      "props": [
+        "id",
+        "densidade",
+        "grande",
+        "compacto",
+        "colorido",
+        "contextual",
+        "extra",
+        "draggable",
+        "onDragStart",
+        "prefixoTestid"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<BotaoComando />"
+    },
+    {
+      "name": "BarraFerramentas",
+      "entrypoint": "engineering",
+      "category": "Comandos",
+      "description": "Barra de ferramentas flexível. Um componente, 6 comportamentos:",
+      "props": [
+        "estado",
+        "contexto",
+        "personalizando",
+        "onPersonalizando",
+        "prefixoTestid"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<BarraFerramentas />"
+    },
+    {
+      "name": "Ribbon",
+      "entrypoint": "engineering",
+      "category": "Comandos",
+      "description": "Ribbon guiado por dados — substitui as 6 cópias de `Ribbon.tsx` (252 a",
+      "props": [
+        "id",
+        "guias",
+        "guiasContextuais",
+        "contexto",
+        "aDireita",
+        "prefixoTestid",
+        "prefixoTestidGuia",
+        "guia",
+        "aoTrocarGuia",
+        "colorido"
+      ],
+      "tokensUsed": [
+        "--cr-dur-base",
+        "--cr-ease-spring-snappy"
+      ],
+      "snippet": "<Ribbon />"
+    },
+    {
+      "name": "PaletaComandos",
+      "entrypoint": "engineering",
+      "category": "Comandos",
+      "description": "Paleta de comandos (Ctrl+K). Acha qualquer comando pelo nome, sem acento,",
+      "props": [],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<PaletaComandos />"
+    },
+    {
+      "name": "MenuContexto",
+      "entrypoint": "engineering",
+      "category": "Comandos",
+      "description": "Paleta de comandos (Ctrl+K). Acha qualquer comando pelo nome, sem acento,",
+      "props": [
+        "x",
+        "y",
+        "ids",
+        "itens",
+        "onFechar",
+        "rotulo"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<MenuContexto />"
+    },
+    {
+      "name": "ProvedorComandos",
+      "entrypoint": "engineering",
+      "category": "Comandos",
+      "description": "Registro de comandos — a peça que tira o \"engessado\".",
+      "props": [
+        "comandos",
+        "children"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<ProvedorComandos />"
+    },
+    {
+      "name": "AreaTrabalho",
+      "entrypoint": "engineering",
+      "category": "Docks",
+      "description": "Área de trabalho = casca comum das 7 frentes (antes: `Docks.tsx` copiado",
+      "props": [
+        "id",
+        "ribbon",
+        "barra",
+        "posicaoBarra",
+        "esquerda",
+        "direita",
+        "baixo",
+        "status",
+        "children"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<AreaTrabalho />"
+    },
+    {
+      "name": "BarraStatus",
+      "entrypoint": "engineering",
+      "category": "Docks",
+      "description": "Área de trabalho = casca comum das 7 frentes (antes: `Docks.tsx` copiado",
+      "props": [
+        "itens",
+        "modos"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<BarraStatus />"
+    },
+    {
+      "name": "Arvore",
+      "entrypoint": "engineering",
+      "category": "Docks",
+      "description": "Árvore de elementos (pavimentos, disciplinas, grupos, cenários) e grade de",
+      "props": [
+        "nos",
+        "selecionado",
+        "onSelecionar",
+        "onVisibilidade"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Arvore />"
+    },
+    {
+      "name": "PropriedadesDock",
+      "entrypoint": "engineering",
+      "category": "Docks",
+      "description": "Árvore de elementos (pavimentos, disciplinas, grupos, cenários) e grade de",
+      "props": [
+        "titulo",
+        "props",
+        "onChange",
+        "vazio"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<PropriedadesDock />"
+    },
+    {
+      "name": "AbasDocumento",
+      "entrypoint": "engineering",
+      "category": "Docks",
+      "description": "Abas de documento — a fileira de arquivos abertos na área central (o par",
+      "props": [
+        "abas",
+        "ativa",
+        "onAtivar",
+        "onFechar",
+        "onNovo"
+      ],
+      "tokensUsed": [
+        "--cr-dur-base",
+        "--cr-ease-spring-snappy"
+      ],
+      "snippet": "<AbasDocumento />"
+    },
+    {
+      "name": "DockResultados",
+      "entrypoint": "engineering",
+      "category": "Docks",
+      "description": "Painel de resultados ancorado na base da área de trabalho (lacuna L06).",
+      "props": [
+        "resultados",
+        "ativa",
+        "onAtivar",
+        "onFechar",
+        "altura",
+        "onAltura",
+        "colapsado",
+        "onColapsar"
+      ],
+      "tokensUsed": [
+        "--cr-dur-base",
+        "--cr-ease-spring-snappy",
+        "--cr-acento"
+      ],
+      "snippet": "<DockResultados />"
+    },
+    {
+      "name": "GuardaAlteracoes",
+      "entrypoint": "engineering",
+      "category": "Arquivo",
+      "description": "Guarda de alterações — o estado \"sujo\" que faltava para fechar o ciclo",
+      "props": [
+        "guarda"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<GuardaAlteracoes />"
+    },
+    {
+      "name": "GradeTarefas",
+      "entrypoint": "engineering",
+      "category": "Tabela",
+      "description": "GradeTarefas — a \"tabela do projeto\" (L04). UI PURA: cálculo de domínio",
+      "props": [
+        "linhas",
+        "colunas",
+        "alturaLinha",
+        "alturaCabecalho",
+        "onRolagem",
+        "scrollTopExterno",
+        "ordenacao",
+        "onOrdenar",
+        "onOcultarColuna",
+        "onFiltrar"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<GradeTarefas />"
+    },
+    {
+      "name": "GraficoXY",
+      "entrypoint": "engineering",
+      "category": "Graficos",
+      "description": "Gráfico XY — base de curvas de bomba × sistema (05/07), séries temporais",
+      "props": [
+        "series",
+        "tituloX",
+        "tituloY",
+        "unidadeX",
+        "unidadeY",
+        "tituloY2",
+        "unidadeY2",
+        "pontos",
+        "referencias",
+        "altura"
+      ],
+      "tokensUsed": [
+        "--cr-linha-forte",
+        "--cr-linha",
+        "--cr-alerta",
+        "--cr-painel",
+        "--cr-texto",
+        "--cr-texto-3"
+      ],
+      "snippet": "<GraficoXY />"
+    },
+    {
+      "name": "GraficoBarrasEmpilhadas",
+      "entrypoint": "engineering",
+      "category": "Graficos",
+      "description": "Gráficos executivos combinados do `@craft/ui`:",
+      "props": [
+        "series",
+        "pontos",
+        "modo",
+        "altura",
+        "unidade",
+        "formatarValor"
+      ],
+      "tokensUsed": [
+        "--cr-linha",
+        "--cr-acento",
+        "--cr-erro",
+        "--cr-alerta",
+        "--cr-texto-3",
+        "--cr-painel"
+      ],
+      "snippet": "<GraficoBarrasEmpilhadas />"
+    },
+    {
+      "name": "GraficoParetoABC",
+      "entrypoint": "engineering",
+      "category": "Graficos",
+      "description": "Gráficos executivos combinados do `@craft/ui`:",
+      "props": [
+        "itens",
+        "altura",
+        "formatarValor",
+        "currency"
+      ],
+      "tokensUsed": [
+        "--cr-linha",
+        "--cr-acento",
+        "--cr-erro",
+        "--cr-alerta",
+        "--cr-texto-3",
+        "--cr-painel"
+      ],
+      "snippet": "<GraficoParetoABC />"
+    },
+    {
+      "name": "DiagramaBarra",
+      "entrypoint": "engineering",
+      "category": "Graficos",
+      "description": "Diagrama de esforços ao longo da barra (N, V, M) — base do DiagramasNVM",
+      "props": [
+        "comprimento",
+        "valores",
+        "esforco",
+        "unidade",
+        "altura",
+        "momentoParaBaixo",
+        "rotuloBarra"
+      ],
+      "tokensUsed": [
+        "--cr-acento",
+        "--cr-erro",
+        "--cr-texto",
+        "--cr-texto-3",
+        "--cr-painel"
+      ],
+      "snippet": "<DiagramaBarra />"
+    },
+    {
+      "name": "PerfilLongitudinal",
+      "entrypoint": "engineering",
+      "category": "Graficos",
+      "description": "Perfil longitudinal de rede (05 GraficoPerfil, 07 PerfilLongitudinal):",
+      "props": [
+        "nos",
+        "diametro",
+        "linhaAgua",
+        "piezometrica",
+        "altura"
+      ],
+      "tokensUsed": [
+        "--cr-painel",
+        "--cr-texto-2"
+      ],
+      "snippet": "<PerfilLongitudinal />"
+    },
+    {
+      "name": "Gantt",
+      "entrypoint": "engineering",
+      "category": "Graficos",
+      "description": "Gantt — base da tela principal da 04 (Gantt.tsx 623 linhas + PlanilhaGantt",
+      "props": [
+        "inicio",
+        "tarefas",
+        "hoje",
+        "selecionada",
+        "onSelecionar",
+        "onAlterar",
+        "onConectar",
+        "onDesconectar",
+        "altura",
+        "alturaLinha"
+      ],
+      "tokensUsed": [
+        "--cr-painel-2",
+        "--cr-linha-forte",
+        "--cr-linha",
+        "--cr-acento-suave",
+        "--cr-erro",
+        "--cr-texto-3",
+        "--cr-acento",
+        "--cr-texto"
+      ],
+      "snippet": "<Gantt />"
+    },
+    {
+      "name": "Cronograma",
+      "entrypoint": "engineering",
+      "category": "Graficos",
+      "description": "Cronograma — GradeTarefas à esquerda + Gantt (children) à direita, com",
+      "props": [
+        "larguraGrade",
+        "altura",
+        "minLargura",
+        "maxLargura",
+        "grade",
+        "children"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Cronograma />"
+    },
+    {
+      "name": "DiagramaNos",
+      "entrypoint": "engineering",
+      "category": "Graficos",
+      "description": "Diagrama de nós e ligações — base de PERT e Diagrama de Rede (04),",
+      "props": [
+        "nos",
+        "arestas",
+        "selecionado",
+        "onSelecionar",
+        "altura"
+      ],
+      "tokensUsed": [
+        "--cr-erro",
+        "--cr-texto-3",
+        "--cr-alerta",
+        "--cr-linha-forte",
+        "--cr-painel",
+        "--cr-acento",
+        "--cr-erro-suave",
+        "--cr-painel-2"
+      ],
+      "snippet": "<DiagramaNos />"
+    },
+    {
+      "name": "Sparkline",
+      "entrypoint": "engineering",
+      "category": "Graficos",
+      "description": "Minigráfico para células de tabela e painéis (Sparkline da 05: 389 linhas).",
+      "props": [
+        "valores",
+        "largura",
+        "altura",
+        "cor",
+        "limite",
+        "mostrarUltimo"
+      ],
+      "tokensUsed": [
+        "--cr-acento",
+        "--cr-erro"
+      ],
+      "snippet": "<Sparkline />"
+    },
+    {
+      "name": "Canvas2DInfinito",
+      "entrypoint": "engineering",
+      "category": "Viewport",
+      "description": "Canvas2DInfinito — motor HTML5 Canvas 2D HiDPI para desenho técnico infinito.",
+      "props": [
+        "w",
+        "h"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Canvas2DInfinito />"
+    },
+    {
+      "name": "Prancheta2D",
+      "entrypoint": "engineering",
+      "category": "Viewport",
+      "description": "Prancheta 2D — base dos editores em planta/perfil (Cad2D da 01, Prancheta",
+      "props": [
+        "modelo",
+        "onChange",
+        "ferramenta",
+        "selecionada",
+        "onSelecionar",
+        "guias",
+        "grade",
+        "onCursor"
+      ],
+      "tokensUsed": [
+        "--cr-linha",
+        "--cr-linha-forte",
+        "--cr-eixo-x",
+        "--cr-eixo-y",
+        "--cr-contexto",
+        "--cr-texto-2",
+        "--cr-texto",
+        "--cr-acento"
+      ],
+      "snippet": "<Prancheta2D />"
+    },
+    {
+      "name": "MarcadorEncaixe",
+      "entrypoint": "engineering",
+      "category": "Viewport",
+      "description": "Prancheta 2D — base dos editores em planta/perfil (Cad2D da 01, Prancheta",
+      "props": [
+        "x",
+        "y",
+        "tipo"
+      ],
+      "tokensUsed": [
+        "--cr-linha",
+        "--cr-linha-forte",
+        "--cr-eixo-x",
+        "--cr-eixo-y",
+        "--cr-contexto",
+        "--cr-texto-2",
+        "--cr-texto",
+        "--cr-acento"
+      ],
+      "snippet": "<MarcadorEncaixe />"
+    },
+    {
+      "name": "EntradaCoordenada",
+      "entrypoint": "engineering",
+      "category": "Viewport",
+      "description": "Caixa de coordenada que aparece AO DIGITAR durante o desenho (não precisa",
+      "props": [
+        "aberta",
+        "textoInicial",
+        "onAplicar",
+        "onFechar",
+        "dica",
+        "erro"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<EntradaCoordenada />"
+    },
+    {
+      "name": "HudEntradaDinamica",
+      "entrypoint": "engineering",
+      "category": "Viewport",
+      "description": "HUD Flutuante de Dynamic Input no cursor (@craft/ui).",
+      "props": [
+        "visivel",
+        "snap",
+        "origem",
+        "eixoTravado",
+        "shiftTravado",
+        "textoDigitado",
+        "modoCampo",
+        "erroDigitado",
+        "modoAcao",
+        "larguraContainer"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<HudEntradaDinamica />"
+    },
+    {
+      "name": "BarraSnapCad",
+      "entrypoint": "engineering",
+      "category": "Viewport",
+      "description": "Barra rápida discreta de OSNAP + Passo de Grade (@craft/ui).",
+      "props": [
+        "config",
+        "onChange",
+        "className"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<BarraSnapCad />"
+    },
+    {
+      "name": "Viewport3D",
+      "entrypoint": "viewport",
+      "category": "Viewport",
+      "description": "Vista 3D com desenho de barras em qualquer orientação (pedido do CYPE 3D:",
+      "props": [],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<Viewport3D />"
+    },
+    {
+      "name": "GradeAdaptativa",
+      "entrypoint": "viewport",
+      "category": "Viewport",
+      "description": "Grade 3D adaptativa (R3F). Substitui o `<gridHelper args={[lado, 20]}>` /",
+      "props": [
+        "plano",
+        "deslocamento",
+        "opacidade",
+        "onPasso",
+        "tema"
+      ],
+      "tokensUsed": [
+        "--cr-grade-",
+        "--cr-grade-fina",
+        "--cr-grade-forte",
+        "--cr-eixo-x",
+        "--cr-eixo-y",
+        "--cr-eixo-z"
+      ],
+      "snippet": "<GradeAdaptativa />"
+    },
+    {
+      "name": "ViewCube",
+      "entrypoint": "viewport",
+      "category": "Viewport",
+      "description": "Componente ViewCube do entrypoint viewport.",
+      "props": [
+        "vistaAtual",
+        "onSelecionarVista"
+      ],
+      "tokensUsed": [
+        "--cr-acento-suave",
+        "--cr-painel-2",
+        "--cr-acento",
+        "--cr-linha-forte",
+        "--cr-texto-2",
+        "--cr-eixo-x",
+        "--cr-eixo-y",
+        "--cr-eixo-z"
+      ],
+      "snippet": "<ViewCube />"
+    },
+    {
+      "name": "GizmoEdicao3D",
+      "entrypoint": "viewport",
+      "category": "Viewport",
+      "description": "Componente GizmoEdicao3D do entrypoint viewport.",
+      "props": [
+        "tipo",
+        "posicao",
+        "ativo",
+        "onIniciar"
+      ],
+      "tokensUsed": [
+        "--cr-eixo-"
+      ],
+      "snippet": "<GizmoEdicao3D />"
+    },
+    {
+      "name": "CenaEstrutural3D",
+      "entrypoint": "viewport",
+      "category": "Viewport",
+      "description": "Primitivas 3D estruturais (R3F + PBR): pilares com seção real (retangular ou",
+      "props": [
+        "entidades",
+        "selecionadoId",
+        "hoverId",
+        "onSelecionar",
+        "onHover"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<CenaEstrutural3D />"
+    },
+    {
+      "name": "CenaHidraulica3D",
+      "entrypoint": "viewport",
+      "category": "Viewport",
+      "description": "Componente CenaHidraulica3D do entrypoint viewport.",
+      "props": [
+        "entidades",
+        "selecionadoId",
+        "hoverId",
+        "onSelecionar",
+        "onHover"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<CenaHidraulica3D />"
+    },
+    {
+      "name": "CenaSaneamento3D",
+      "entrypoint": "viewport",
+      "category": "Viewport",
+      "description": "Primitivas 3D de saneamento (R3F + PBR): poços de visita como cilindros",
+      "props": [
+        "entidades",
+        "selecionadoId",
+        "hoverId",
+        "onSelecionar",
+        "onHover"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<CenaSaneamento3D />"
+    },
+    {
+      "name": "CenaMep3D",
+      "entrypoint": "viewport",
+      "category": "Viewport",
+      "description": "Primitivas 3D de instalações MEP (R3F + PBR): prumadas verticais, condutos",
+      "props": [
+        "entidades",
+        "selecionadoId",
+        "hoverId",
+        "onSelecionar",
+        "onHover"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<CenaMep3D />"
+    },
+    {
+      "name": "CenaMef3D",
+      "entrypoint": "viewport",
+      "category": "Viewport",
+      "description": "Primitivas 3D de MEF e aço estrutural (R3F + PBR): perfis metálicos com",
+      "props": [
+        "entidades",
+        "selecionadoId",
+        "hoverId",
+        "onSelecionar",
+        "onHover",
+        "diagrama",
+        "escalaDiagrama",
+        "mostrarDeformada",
+        "fatorDeformada"
+      ],
+      "tokensUsed": [
+        "--cr-acento"
+      ],
+      "snippet": "<CenaMef3D />"
+    }
+  ]
+}
