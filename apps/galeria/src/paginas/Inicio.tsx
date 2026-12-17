@@ -13,7 +13,20 @@ import {
   type Produto,
 } from "@craft/ui";
 import { PromptComposer, SegmentedControl, StatCard } from "@craft/ui/app";
-import { SpotlightCard, TextEffect } from "@craft/ui/marketing";
+import {
+  AnimatedBeam,
+  AuroraBackground,
+  BorderBeam,
+  DockMacOS,
+  MagneticButton,
+  MorphingDialog,
+  OrbitingBadges,
+  ShimmerButton,
+  SpotlightCard,
+  TextEffect,
+  TiltCard,
+  type DockMacOSItem,
+} from "@craft/ui/marketing";
 import { NumeroAnimado } from "@craft/ui/motion";
 import type { PropsPagina, Tema } from "../rotas";
 
@@ -24,22 +37,36 @@ const OPERACAO = intersecoes(BOMBA, SISTEMA)[0];
 const FERRAMENTAS_MINI: NomeIcone[] = ["selecionar", "mover", "tubo", "no", "cota", "grade"];
 const ARVORE_MINI = ["Rede hidráulica", "Reservatório R-01", "Bomba B-01", "Válvula V-01", "Nós J-01…J-06"];
 
-const METRICAS: { valor: number; sufixo?: string; rotulo: string }[] = [
-  { valor: 111, rotulo: "componentes" },
-  { valor: 6, rotulo: "entrypoints isolados" },
-  { valor: 414, rotulo: "testes verdes" },
-  { valor: 0, sufixo: " kB", rotulo: "Three.js no core" },
-];
-
 type AbaPalco = "saas" | "ia" | "landing" | "cad";
 
-const ENTRYPOINTS = [
-  { pacote: "@craft/ui/core", rota: "primitivas", camada: "Core", desc: "Primitivas Base UI, campos, diálogo e menu de comandos.", isolamento: "Sem 3D e sem runtime de animação" },
-  { pacote: "@craft/ui/motion", rota: "motion", camada: "Motion", desc: "NumeroAnimado, abas deslizantes e scrubbing.", isolamento: "Motion carregado sob demanda" },
-  { pacote: "@craft/ui/app", rota: "app", camada: "App/SaaS & IA", desc: "Dashboards, KPIs, seleção em lote e PromptComposer.", isolamento: "0 kB de Three.js no bundle" },
-  { pacote: "@craft/ui/marketing", rota: "marketing", camada: "Marketing", desc: "Hero, bento, spotlight, planos e comparação.", isolamento: "TextEffect e spotlight com Motion opcional" },
-  { pacote: "@craft/ui/engineering", rota: "workbench", camada: "Engenharia", desc: "Ribbon, docks, gráficos, canvas 2D e workbench.", isolamento: "2D e gráficos sem React Three Fiber" },
-  { pacote: "@craft/ui/viewport", rota: "viewport3d", camada: "Viewport", desc: "Viewport 3D, cenas hidráulicas, ViewCube e gizmos.", isolamento: "Three.js + R3F isolados neste entrypoint" },
+const DOCK_HOME: DockMacOSItem[] = [
+  { id: "catalogo", rotulo: "Catálogo", href: "#/catalogo", icone: <Icone nome="grade" tamanho={18} /> },
+  { id: "primitivas", rotulo: "Primitivas", href: "#/primitivas", icone: <Icone nome="camadas" tamanho={18} /> },
+  { id: "efeitos", rotulo: "Efeitos", href: "#/efeitos", icone: <Icone nome="processar" tamanho={18} /> },
+  { id: "motion", rotulo: "Motion", href: "#/motion", icone: <Icone nome="relogio" tamanho={18} /> },
+  { id: "app", rotulo: "SaaS & IA", href: "#/app", icone: <Icone nome="assistente" tamanho={18} /> },
+  { id: "engenharia", rotulo: "Engenharia 3D", href: "#/viewport3d", icone: <Icone nome="vista3d" tamanho={18} /> },
+];
+
+const METRICAS_BENTO = [
+  {
+    valor: 120,
+    sufixo: undefined,
+    rotulo: "Componentes",
+    descricao: "Core, Motion, App, Marketing, Engineering e Viewport no mesmo monorepo.",
+  },
+  {
+    valor: 420,
+    sufixo: "+",
+    rotulo: "Testes verdes",
+    descricao: "Teclado, foco, ARIA, contraste OKLCH e movimento reduzido cobertos.",
+  },
+  {
+    valor: 0,
+    sufixo: " kB",
+    rotulo: "Three.js no core",
+    descricao: "O viewport 3D é isolado: o restante do sistema nunca paga esse bundle.",
+  },
 ];
 
 function MiniWorkbench() {
@@ -429,7 +456,7 @@ function PalcoIA() {
 }
 const CARTOES_LANDING = [
   { id: "01", rotulo: "Performance", titulo: "Velocidade de linha de comando", desc: "Entrada por teclado, paleta Ctrl+K e estados de foco visíveis em qualquer tema." },
-  { id: "02", rotulo: "Acessibilidade", titulo: "Testada com 414 testes verdes", desc: "Teclado, foco, ARIA e contraste OKLCH cobertos por testes automatizados." },
+  { id: "02", rotulo: "Acessibilidade", titulo: "Testada com 420 testes verdes", desc: "Teclado, foco, ARIA e contraste OKLCH cobertos por testes automatizados." },
   { id: "03", rotulo: "Entrega", titulo: "Do produto ao deploy", desc: "Core, Motion, App e Marketing no mesmo monorepo, sem inchaço no bundle." },
 ];
 
@@ -536,16 +563,12 @@ function useIdentidadeDom() {
 
   return identidade;
 }
+
 export function Inicio({ tema, disciplina, definirTema, definirDisciplina }: PropsPagina) {
   const [aba, setAba] = useState<AbaPalco>("saas");
   const metaDisciplina = METADADOS_DISCIPLINAS[disciplina];
   const { produto: produtoDom, disciplina: disciplinaDom } = useIdentidadeDom();
   const comandos = useComandosOpcional();
-
-  const trocarDisciplinaRapida = () => {
-    const indice = DISCIPLINAS.indexOf(disciplina);
-    definirDisciplina(DISCIPLINAS[(indice + 1) % DISCIPLINAS.length]);
-  };
 
   const trocarProduto = (p: Produto) => {
     const id = `produto-${p}`;
@@ -554,205 +577,328 @@ export function Inicio({ tema, disciplina, definirTema, definirDisciplina }: Pro
   };
 
   return (
-    <article className="mx-auto w-full min-w-0 max-w-[1180px] overflow-x-clip px-4 py-6 sm:px-8 sm:py-8">
-      <section aria-label="Apresentação da plataforma" className="hero-malha cartao-elevado min-w-0 rounded-2xl p-5 sm:p-8 lg:p-10">
-        <button
-          type="button"
-          onClick={trocarDisciplinaRapida}
-          title="Clique para alternar a disciplina Craft"
-          className="inline-flex max-w-full items-center gap-2 rounded-full border border-acento-borda bg-acento-suave px-3 py-1 text-left font-mono text-[9.5px] leading-relaxed font-semibold uppercase tracking-[0.08em] text-acento transition-colors hover:border-acento sm:text-[10px]"
-        >
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-acento" />
-          <span className="min-w-0">v2.4 Universal · 111 componentes · 6 entrypoints · Base UI + Motion + OKLCH</span>
-        </button>
-
-        <TextEffect
-          texto="Um único Design System para SaaS, IA, Landing e Engenharia."
-          efeito="slide-up"
-          modo="palavra"
-          intervalo={32}
-          duracao={320}
-          as="h1"
-          className="titulo-vitrine mt-4 max-w-[26ch] text-[34px] leading-[1.02] font-extrabold tracking-[-0.03em] text-texto sm:text-[50px] lg:text-[58px]"
-        />
-        <p className="mt-4 max-w-[64ch] text-[14.5px] leading-relaxed text-texto-2 sm:text-[16px]">
-          Componentes para dashboards, copilotos de IA, landing pages e workbench CAD — os mesmos tokens OKLCH, acessibilidade e movimento em seis entrypoints isolados.
-        </p>
-
-        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+    <article className="w-full min-w-0 max-w-full overflow-x-clip">
+      <AuroraBackground intensidade="vibrante" grade className="min-w-0 max-w-full">
+        <div className="mx-auto flex w-full min-w-0 max-w-[1400px] flex-col items-center px-4 pt-14 pb-12 text-center sm:px-8 sm:pt-20 sm:pb-16 lg:px-10 lg:pt-24">
           <a
-            href="#/primitivas"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-acento px-4 text-[13px] font-semibold text-acento-texto transition-[filter] hover:brightness-110"
+            href="#/catalogo"
+            className="vidro-flutuante inline-flex max-w-full min-w-0 items-center gap-2 rounded-full px-3 py-1.5 text-acento transition-colors hover:border-acento-borda"
           >
-            Explorar Primitivas <Icone nome="seta" tamanho={15} />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-acento" />
+            <span className="min-w-0 truncate font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] sm:text-[10.5px]">
+              v2.4 Universal · 120 componentes · 6 entrypoints · Zero Bloat
+            </span>
+            <Icone nome="seta" tamanho={13} className="shrink-0" />
           </a>
-          <a
-            href="#/marketing"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-linha-forte bg-painel px-4 text-[13px] font-medium text-texto transition-colors hover:border-acento-borda hover:bg-acento-suave hover:text-acento"
-          >
-            Ver Marketing &amp; Landing
-          </a>
-          <span className="inline-flex items-center gap-1.5 pl-1 text-[11.5px] text-texto-3">
-            <kbd>Ctrl+K</kbd> para navegar
-          </span>
-        </div>
-        <div className="mt-8 grid grid-cols-2 gap-3 border-t border-linha pt-6 sm:grid-cols-4 sm:gap-6">
-          {METRICAS.map((m) => (
-            <div key={m.rotulo} className="min-w-0">
-              <NumeroAnimado
-                valor={m.valor}
-                sufixo={m.sufixo}
-                aria-label={`${m.valor}${m.sufixo ?? ""} ${m.rotulo}`}
-                className="font-mono text-[26px] leading-none font-semibold tracking-tight text-texto sm:text-[30px]"
-              />
-              <div className="mt-1.5 text-[11.5px] leading-snug text-texto-2">{m.rotulo}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section aria-label="Palco interativo multi-app" className="mt-6 min-w-0 sm:mt-8">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-          <div className="min-w-0">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-texto-3">Palco interativo · ao vivo</p>
-            <h2 className="titulo-vitrine mt-1 text-[22px] leading-tight font-extrabold tracking-tight text-texto sm:text-[28px]">
-              Quatro aplicações, uma única base.
-            </h2>
-          </div>
-          <p className="max-w-[52ch] text-[12.5px] leading-relaxed text-texto-2">
-            Alterne entre os cenários: tudo aqui é componente real de @craft/ui, interativo e ligado ao tema e à disciplina.
-          </p>
-        </div>
 
-        <div className="cartao-elevado min-w-0 rounded-2xl bg-painel p-3 sm:p-4">
-          <div className="mb-3 min-w-0 max-w-full overflow-x-auto">
-            <SegmentedControl<AbaPalco>
-              rotulo="Palco interativo multi-app"
-              valor={aba}
-              onChange={setAba}
-              opcoes={[
-                { valor: "saas", rotulo: "SaaS Dashboard" },
-                { valor: "ia", rotulo: "App de IA" },
-                { valor: "landing", rotulo: "Landing Page" },
-                { valor: "cad", rotulo: "Workbench CAD" },
-              ]}
-            />
-          </div>
-          {aba === "saas" && <PalcoSaaS />}
-          {aba === "ia" && <PalcoIA />}
-          {aba === "landing" && <PalcoLanding />}
-          {aba === "cad" && <PalcoCAD />}
-        </div>
-      </section>
-      <section aria-label="Entrypoints e isolamento de bundle" className="mt-10 min-w-0">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-texto-3">Arquitetura</p>
-            <h2 className="titulo-vitrine mt-1 text-[22px] leading-tight font-extrabold tracking-tight text-texto sm:text-[28px]">
-              6 Entrypoints · Zero Bloat
-            </h2>
-          </div>
-          <p className="max-w-[56ch] text-[12.5px] leading-relaxed text-texto-2">
-            Cada camada tem sua própria porta de entrada: o que não é usado não entra no bundle — Three.js fica isolado no viewport.
+          <TextEffect
+            texto="Construa SaaS, IA, Landings e CAD em uma só base."
+            efeito="slide-up"
+            modo="palavra"
+            intervalo={58}
+            duracao={340}
+            as="h1"
+            className="texto-gradiente titulo-vitrine mt-6 w-full max-w-[24ch] text-[40px] leading-[0.98] font-extrabold tracking-[-0.04em] sm:text-[60px] lg:text-[76px]"
+          />
+          <p className="mt-5 max-w-[62ch] text-[14.5px] leading-relaxed text-texto-2 sm:text-[16.5px]">
+            Um Design System cinematográfico para dashboards, copilotos de IA, landing pages e CAD — os mesmos tokens OKLCH, acessibilidade e movimento com propósito em seis entrypoints isolados.
           </p>
-        </div>
-        <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {ENTRYPOINTS.map((e) => (
-            <a
-              key={e.pacote}
-              href={`#/${e.rota}`}
-              className="cartao-elevado group flex min-w-0 flex-col rounded-xl bg-painel p-4 transition-colors hover:border-acento-borda hover:bg-acento-suave/40"
+          <div className="mt-8 flex w-full max-w-full flex-wrap items-center justify-center gap-2.5">
+            <ShimmerButton href="#/catalogo" className="h-11 px-5 text-[13.5px]">
+              Explorar 120+ Componentes
+              <Icone nome="seta" tamanho={15} />
+            </ShimmerButton>
+            <MagneticButton href="#/efeitos" variante="vidro" className="h-11 px-5">
+              Ver Efeitos &amp; Motion
+            </MagneticButton>
+            <button
+              type="button"
+              onClick={() => comandos?.abrirPaleta(true)}
+              aria-label="Abrir paleta de comandos (Ctrl+K)"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-transparent px-3 text-[12px] text-texto-3 transition-colors hover:border-linha hover:bg-painel/60 hover:text-texto"
             >
-              <div className="flex items-center justify-between gap-2">
-                <code className="min-w-0 truncate font-mono text-[12px] font-semibold text-acento">{e.pacote}</code>
-                <Icone nome="seta" tamanho={15} className="shrink-0 text-texto-3 transition-transform group-hover:translate-x-0.5 group-hover:text-acento" />
+              <kbd>Ctrl+K</kbd> navegar
+            </button>
+          </div>
+
+          <div className="mt-10 flex w-full min-w-0 max-w-full justify-start overflow-x-auto pb-1 sm:justify-center">
+            <DockMacOS itens={DOCK_HOME} rotulo="Atalhos da vitrine" className="mx-auto" data-testid="home-dock" />
+          </div>
+        </div>
+      </AuroraBackground>
+
+      <section aria-label="Palco interativo multi-app" className="w-full min-w-0 max-w-full overflow-x-clip">
+        <div className="mx-auto w-full min-w-0 max-w-[1400px] px-4 pt-14 sm:px-8 sm:pt-16 lg:px-10">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-texto-3">Palco interativo · ao vivo</p>
+              <h2 className="titulo-vitrine mt-1 text-[24px] leading-tight font-extrabold tracking-tight text-texto sm:text-[32px]">
+                Quatro aplicações, uma única base.
+              </h2>
+            </div>
+            <p className="max-w-[54ch] text-[12.5px] leading-relaxed text-texto-2">
+              Tudo aqui é componente real de @craft/ui: alterne as abas e interaja — tema, disciplina e densidade continuam valendo.
+            </p>
+          </div>
+
+          <div className="relative min-w-0 max-w-full rounded-2xl">
+            <div className="vidro-flutuante min-w-0 max-w-full overflow-hidden rounded-2xl">
+              <div className="flex items-center gap-2 border-b border-linha/70 px-3 py-2 sm:px-4">
+                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: "var(--cr-acento)" }} />
+                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: "var(--cr-contexto)" }} />
+                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: "var(--cr-linha-forte)" }} />
+                <span className="ml-2 min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.12em] text-texto-3">
+                  craft/ui — vitrine universal
+                </span>
+                <span className="ml-auto hidden shrink-0 items-center gap-1.5 font-mono text-[10px] text-texto-3 sm:inline-flex">
+                  <span className="h-1.5 w-1.5 rounded-full bg-acento" /> ao vivo
+                </span>
               </div>
-              <span className="mt-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-texto-3">{e.camada}</span>
-              <p className="mt-2 flex-1 text-[12.5px] leading-relaxed text-texto-2">{e.desc}</p>
-              <span className="mt-3 inline-flex w-fit max-w-full items-center gap-1.5 rounded-md border border-linha bg-painel-2 px-2 py-1 font-mono text-[10px] text-texto-3">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-acento" />
-                <span className="min-w-0 truncate">{e.isolamento}</span>
-              </span>
-            </a>
-          ))}
+              <div className="min-w-0 p-3 sm:p-4 lg:p-5">
+                <div className="mb-3 min-w-0 max-w-full overflow-x-auto">
+                  <SegmentedControl<AbaPalco>
+                    rotulo="Palco interativo multi-app"
+                    valor={aba}
+                    onChange={setAba}
+                    opcoes={[
+                      { valor: "saas", rotulo: "SaaS Dashboard" },
+                      { valor: "ia", rotulo: "App de IA" },
+                      { valor: "landing", rotulo: "Landing Page" },
+                      { valor: "cad", rotulo: "Workbench CAD" },
+                    ]}
+                  />
+                </div>
+                {aba === "saas" && <PalcoSaaS />}
+                {aba === "ia" && <PalcoIA />}
+                {aba === "landing" && <PalcoLanding />}
+                {aba === "cad" && <PalcoCAD />}
+              </div>
+            </div>
+            <BorderBeam tamanho={280} duracao={9} espessura={1.5} />
+          </div>
         </div>
       </section>
-      <section aria-label="Identidade visual" className="cartao-elevado mt-10 min-w-0 rounded-2xl bg-painel p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-texto-3">Identidade</p>
-            <h2 className="titulo-vitrine mt-1 text-[20px] leading-tight font-extrabold tracking-tight text-texto sm:text-[24px]">
-              Troque tema, produtos e disciplinas em 1 clique.
-            </h2>
+
+      <section aria-label="Design Engineering: física, luz e arquitetura" className="w-full min-w-0 max-w-full overflow-x-clip">
+        <div className="mx-auto w-full min-w-0 max-w-[1400px] px-4 pt-16 sm:px-8 lg:px-10">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-texto-3">Design Engineering</p>
+              <h2 className="titulo-vitrine mt-1 text-[24px] leading-tight font-extrabold tracking-tight text-texto sm:text-[32px]">
+                Física, luz e arquitetura.
+              </h2>
+            </div>
+            <p className="max-w-[56ch] text-[12.5px] leading-relaxed text-texto-2">
+              Feixes animados, órbitas, inclinação 3D e diálogos que morfam — cada efeito é opt-in e desliga sob prefers-reduced-motion.
+            </p>
           </div>
-          <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-texto-3">Tema</span>
-            <Segmentado<Tema>
-              rotulo="Tema da vitrine"
-              valor={tema}
-              onChange={definirTema}
-              opcoes={[
-                { valor: "claro", rotulo: "Claro" },
-                { valor: "escuro", rotulo: "Escuro" },
+
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12">
+            <AnimatedBeam
+              className="lg:col-span-7"
+              centro={{ rotulo: "@craft/ui", subtitulo: "v2.4 Universal" }}
+              esquerda={[
+                { id: "core", rotulo: "Core", tag: "Base UI" },
+                { id: "motion", rotulo: "Motion", tag: "OKLCH" },
+                { id: "ia", rotulo: "AI-Native", tag: "DESIGN.md" },
               ]}
+              direita={[
+                { id: "saas", rotulo: "SaaS & Dashboards", tag: "App" },
+                { id: "ia-apps", rotulo: "Apps com IA", tag: "Prompt" },
+                { id: "landing", rotulo: "Landing Pages", tag: "Marketing" },
+                { id: "cad", rotulo: "CAD 2D/3D", tag: "Engineering" },
+              ]}
+              data-testid="home-beam"
+            />
+
+            <div className="min-w-0 max-w-full rounded-2xl border border-linha bg-painel p-4 lg:col-span-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-texto-3">Stack viva</span>
+                <span className="font-mono text-[10px] text-acento">8 tecnologias</span>
+              </div>
+              <OrbitingBadges
+                className="mt-2"
+                centro="craft/ui"
+                interno={["React 19", "Tailwind 4", "Base UI", "OKLCH"]}
+                externo={["Motion", "NumberFlow", "Popover API", "Three.js"]}
+                data-testid="home-orbit"
+              />
+            </div>
+            {METRICAS_BENTO.map((m) => (
+              <TiltCard key={m.rotulo} anguloMax={14} className="lg:col-span-4">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-texto-3">{m.rotulo}</span>
+                <NumeroAnimado
+                  valor={m.valor}
+                  sufixo={m.sufixo}
+                  aria-label={`${m.valor}${m.sufixo ?? ""} ${m.rotulo}`}
+                  className="mt-2 block font-mono text-[42px] leading-none font-semibold tracking-tight text-texto"
+                />
+                <p className="mt-3 text-[12.5px] leading-relaxed text-texto-2">{m.descricao}</p>
+              </TiltCard>
+            ))}
+
+            <MorphingDialog
+              className="lg:col-span-6"
+              tag="Fundação"
+              titulo="Arquitetura AI-Native"
+              subtitulo="DESIGN.md + registry.json"
+              resumo="Cada componente nasce com contrato de props, teste e registro — legível por humanos e por agentes."
+              detalhe={
+                <ul className="grid gap-2.5">
+                  <li>
+                    <strong className="font-semibold text-texto">DESIGN.md</strong> define tokens, densidade, disciplina e regras de motion antes de qualquer componente existir.
+                  </li>
+                  <li>
+                    <strong className="font-semibold text-texto">registry.json</strong> mapeia entrypoint, categoria e props — a vitrine e os agentes leem a mesma fonte.
+                  </li>
+                  <li>
+                    <strong className="font-semibold text-texto">Seis entrypoints</strong> isolam Core, Motion, App, Marketing, Engineering e Viewport para manter o bundle honesto.
+                  </li>
+                  <li className="rounded-lg border border-linha bg-painel-2 p-2.5 font-mono text-[11px] text-texto-2">
+                    <code>@craft/ui/core</code> · <code>motion</code> · <code>app</code> · <code>marketing</code> · <code>engineering</code> · <code>viewport</code>
+                  </li>
+                </ul>
+              }
+              data-testid="home-dialog-arquitetura"
+            />
+            <MorphingDialog
+              className="lg:col-span-6"
+              tag="Movimento"
+              titulo="Disciplina de Motion"
+              subtitulo="Funcional vs Vitrine"
+              resumo="Animação só quando comunica estado; o resto entra como vitrine opt-in e respeita o movimento reduzido."
+              detalhe={
+                <ul className="grid gap-2.5">
+                  <li>
+                    <strong className="font-semibold text-texto">Funcional:</strong> indicadores deslizantes, feedback de envio, números animados e transições de foco.
+                  </li>
+                  <li>
+                    <strong className="font-semibold text-texto">Vitrine:</strong> AuroraBackground, BorderBeam, AnimatedBeam, OrbitingBadges e TiltCard — espetáculo sob demanda.
+                  </li>
+                  <li>
+                    <strong className="font-semibold text-texto">Gate:</strong> useMovimentoReduzido desliga tudo e os componentes caem em variantes estáticas com o mesmo layout.
+                  </li>
+                  <li className="rounded-lg border border-acento-borda bg-acento-suave px-2.5 py-2 text-[11.5px] text-acento">
+                    Regra prática: se a animação não informa nada, ela é opt-in.
+                  </li>
+                </ul>
+              }
+              data-testid="home-dialog-motion"
             />
           </div>
         </div>
+      </section>
 
-        <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">          <div className="min-w-0 rounded-lg border border-linha bg-painel-2/60 p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-texto-3">Temas de produto</span>
-              <span className="truncate font-mono text-[10px] text-texto-3">{produtoDom ? `produto ${produtoDom}` : "disciplina ativa"}</span>
+      <section aria-label="Identidade visual" className="w-full min-w-0 max-w-full overflow-x-clip">
+        <div className="mx-auto w-full min-w-0 max-w-[1400px] px-4 pt-16 sm:px-8 lg:px-10">
+          <div className="hero-malha cartao-elevado min-w-0 max-w-full rounded-2xl p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-texto-3">Identidade viva</p>
+                <h2 className="titulo-vitrine mt-1 text-[24px] leading-tight font-extrabold tracking-tight text-texto sm:text-[30px]">
+                  Troque tema, produtos e disciplinas em 1 clique.
+                </h2>
+                <p className="mt-2 max-w-[62ch] text-[12.5px] leading-relaxed text-texto-2">
+                  A cor de acento percorre a Aurora, o BorderBeam, o AnimatedBeam e todos os componentes na hora.
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-texto-3">Tema</span>
+                <Segmentado<Tema>
+                  rotulo="Tema da vitrine"
+                  valor={tema}
+                  onChange={definirTema}
+                  opcoes={[
+                    { valor: "claro", rotulo: "Claro" },
+                    { valor: "escuro", rotulo: "Escuro" },
+                  ]}
+                />
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Trocar tema de produto">
-              {PRODUTOS.map((p) => {
-                const ativa = produtoDom === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    aria-pressed={ativa}
-                    onClick={() => trocarProduto(p)}
-                    className={`inline-flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12px] transition-colors ${
-                      ativa
-                        ? "border-acento bg-acento-suave font-semibold text-acento"
-                        : "border-linha bg-painel text-texto-2 hover:border-acento-borda hover:bg-acento-suave hover:text-acento"
-                    }`}
-                  >
-                    <span className="h-2.5 w-2.5 rounded-full border border-linha-forte bg-acento" />
-                    {p}
-                  </button>
-                );
-              })}
+
+            <div className="mt-5 grid min-w-0 gap-3 sm:grid-cols-2">
+              <div className="min-w-0 rounded-lg border border-linha bg-painel-2/60 p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-texto-3">Temas de produto</span>
+                  <span className="truncate font-mono text-[10px] text-texto-3">{produtoDom ? `produto ${produtoDom}` : "disciplina ativa"}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Trocar tema de produto">
+                  {PRODUTOS.map((p) => {
+                    const ativa = produtoDom === p;
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        aria-pressed={ativa}
+                        onClick={() => trocarProduto(p)}
+                        className={`inline-flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12px] transition-colors ${
+                          ativa
+                            ? "border-acento bg-acento-suave font-semibold text-acento"
+                            : "border-linha bg-painel text-texto-2 hover:border-acento-borda hover:bg-acento-suave hover:text-acento"
+                        }`}
+                      >
+                        <span className="h-2.5 w-2.5 rounded-full border border-linha-forte bg-acento" />
+                        {p}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="min-w-0 rounded-lg border border-linha bg-painel-2/60 p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-texto-3">7 disciplinas Craft</span>
+                  <span className="truncate font-mono text-[10px] text-texto-3">{metaDisciplina.nome}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Trocar disciplina em um clique">
+                  {DISCIPLINAS.map((d) => {
+                    const meta = METADADOS_DISCIPLINAS[d];
+                    const ativa = disciplinaDom === d;
+                    const cor = tema === "claro" ? meta.corClaro : meta.corEscuro;
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        aria-pressed={ativa}
+                        onClick={() => definirDisciplina(d)}
+                        title={meta.nome}
+                        className={`inline-flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12px] transition-colors ${
+                          ativa
+                            ? "border-acento bg-acento-suave font-semibold text-acento"
+                            : "border-linha bg-painel text-texto-2 hover:border-acento-borda hover:bg-acento-suave hover:text-acento"
+                        }`}
+                      >
+                        <span className="h-2.5 w-2.5 rounded-full border border-linha-forte" style={{ background: cor }} />
+                        {meta.rotuloCurto}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>          <div className="min-w-0 rounded-lg border border-linha bg-painel-2/60 p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-texto-3">7 disciplinas Craft</span>
-              <span className="truncate font-mono text-[10px] text-texto-3">{metaDisciplina.nome}</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Chamada final para o catálogo" className="w-full min-w-0 max-w-full overflow-x-clip">
+        <div className="mx-auto w-full min-w-0 max-w-[1400px] px-4 pt-16 pb-16 sm:px-8 sm:pb-20 lg:px-10">
+          <div className="hero-malha cartao-elevado relative min-w-0 max-w-full overflow-hidden rounded-3xl p-6 text-center sm:p-10">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-acento">Catálogo completo</p>
+            <h2 className="titulo-vitrine mx-auto mt-2 max-w-[26ch] text-[26px] leading-[1.05] font-extrabold tracking-tight text-texto sm:text-[38px]">
+              Pronto para ver os 120 componentes ao vivo?
+            </h2>
+            <p className="mx-auto mt-3 max-w-[56ch] text-[13px] leading-relaxed text-texto-2 sm:text-[14px]">
+              Cada peça com código copiável, props reais e o mesmo token OKLCH que você acabou de trocar aqui em cima.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+              <ShimmerButton href="#/catalogo" className="h-11 px-5 text-[13.5px]">
+                Explorar Catálogo Completo
+                <Icone nome="seta" tamanho={15} />
+              </ShimmerButton>
+              <MagneticButton href="#/efeitos" variante="secundario" className="h-11 px-5">
+                Ver Efeitos &amp; Motion
+              </MagneticButton>
             </div>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Trocar disciplina em um clique">
-              {DISCIPLINAS.map((d) => {
-                const meta = METADADOS_DISCIPLINAS[d];
-                const ativa = disciplinaDom === d;
-                const cor = tema === "claro" ? meta.corClaro : meta.corEscuro;
-                return (
-                  <button
-                    key={d}
-                    type="button"
-                    aria-pressed={ativa}
-                    onClick={() => definirDisciplina(d)}
-                    title={meta.nome}
-                    className={`inline-flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12px] transition-colors ${
-                      ativa
-                        ? "border-acento bg-acento-suave font-semibold text-acento"
-                        : "border-linha bg-painel text-texto-2 hover:border-acento-borda hover:bg-acento-suave hover:text-acento"
-                    }`}
-                  >
-                    <span className="h-2.5 w-2.5 rounded-full border border-linha-forte" style={{ background: cor }} />
-                    {meta.rotuloCurto}
-                  </button>
-                );
-              })}
-            </div>
+            <BorderBeam tamanho={240} duracao={7} atraso={1} espessura={1.5} />
           </div>
         </div>
       </section>
